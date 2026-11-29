@@ -834,6 +834,38 @@ function joinOnlineRoom() {
 }
 
 
+function loadPlayerProfiles() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("kanchaPlayerProfiles") || "null");
+    if (!saved) return;
+
+    if (saved.player1) {
+      playerProfiles.player1 = {
+        name: String(saved.player1.name || "Player 1").slice(0, 20),
+        avatar: String(saved.player1.avatar || "😀"),
+        color: /^#[0-9a-fA-F]{6}$/.test(saved.player1.color) ? saved.player1.color : "#398de7"
+      };
+    }
+    if (saved.player2) {
+      playerProfiles.player2 = {
+        name: String(saved.player2.name || "Player 2").slice(0, 20),
+        avatar: String(saved.player2.avatar || "🟠"),
+        color: /^#[0-9a-fA-F]{6}$/.test(saved.player2.color) ? saved.player2.color : "#e64b55"
+      };
+    }
+
+    document.getElementById("player1Name").value = playerProfiles.player1.name;
+    document.getElementById("player1Avatar").value = playerProfiles.player1.avatar;
+    document.getElementById("player1Color").value = playerProfiles.player1.color;
+    document.getElementById("player2Name").value = playerProfiles.player2.name;
+    document.getElementById("player2Avatar").value = playerProfiles.player2.avatar;
+    document.getElementById("player2Color").value = playerProfiles.player2.color;
+    document.getElementById("profileStatus").textContent = "Your saved profiles were loaded.";
+  } catch (error) {
+    console.warn("Could not load saved player profiles:", error);
+  }
+}
+
 function applyPlayerProfiles() {
   playerProfiles.player1.name = document.getElementById("player1Name").value.trim() || "Player 1";
   playerProfiles.player1.avatar = document.getElementById("player1Avatar").value;
@@ -842,15 +874,20 @@ function applyPlayerProfiles() {
   playerProfiles.player2.avatar = document.getElementById("player2Avatar").value;
   playerProfiles.player2.color = document.getElementById("player2Color").value;
 
-  document.getElementById("playerOneLabel").textContent =
-    gameMode === "computer" ? playerProfiles.player1.name : playerProfiles.player1.name;
+  try {
+    localStorage.setItem("kanchaPlayerProfiles", JSON.stringify(playerProfiles));
+    document.getElementById("profileStatus").textContent = "Profiles saved on this browser.";
+  } catch (error) {
+    document.getElementById("profileStatus").textContent = "Profiles applied for this game (browser storage unavailable).";
+  }
+
+  document.getElementById("playerOneLabel").textContent = playerProfiles.player1.name;
   document.getElementById("playerTwoLabel").textContent =
     gameMode === "computer" ? "Computer" : playerProfiles.player2.name;
   document.getElementById("playerOneAvatarDisplay").textContent = playerProfiles.player1.avatar;
   document.getElementById("playerTwoAvatarDisplay").textContent =
     gameMode === "computer" ? "🤖" : playerProfiles.player2.avatar;
 
-  document.getElementById("profileStatus").textContent = "Profiles saved for this game.";
   updateUI();
   draw();
 }
@@ -1755,7 +1792,8 @@ function loop(time) {
 }
 
 
-// Load the selected profiles before the first match.
+// Restore saved profiles before the first match.
+loadPlayerProfiles();
 applyPlayerProfiles();
 
 // Start the game without keeping an idle animation loop running.
