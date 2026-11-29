@@ -695,6 +695,7 @@ if (typeof io === "function") {
     moving = true;
     dragging = false;
     pointer = null;
+    startGameLoop();
   });
 
   socket.on("online_state", data => {
@@ -1356,6 +1357,7 @@ canvas.addEventListener("pointerup", e => {
       shooter.vx = vx;
       shooter.vy = vy;
       moving = true;
+      startGameLoop();
     }
 
     shotCount++;
@@ -1512,6 +1514,7 @@ function computerTurn() {
   shooter.vy = dy / d * 11;
 
   moving = true;
+  startGameLoop();
 }
 
 
@@ -1694,8 +1697,17 @@ function finishGame() {
 }
 
 
-// Main game loop: keep physics smooth, but avoid redrawing an idle board.
+// Run animation frames only while marbles are moving.
+// This prevents an idle game from using CPU continuously.
 let lastRenderTime = 0;
+let gameLoopRunning = false;
+
+function startGameLoop() {
+  if (gameLoopRunning) return;
+  gameLoopRunning = true;
+  lastTime = 0;
+  requestAnimationFrame(loop);
+}
 
 function loop(time) {
   const dt = lastTime
@@ -1713,14 +1725,13 @@ function loop(time) {
   }
 
   // Send online updates only while the marbles are moving.
-  // The final stopped state is sent by checkTurn().
   if (
     moving &&
     gameMode === "online" &&
     onlineIsHost &&
     onlineGameStarted &&
     socket &&
-    time - onlineLastSync > 100
+    time - onlineLastSync > 120
   ) {
     onlineLastSync = time;
     socket.emit("online_state", {
@@ -1729,23 +1740,26 @@ function loop(time) {
     });
   }
 
-  // Render gameplay at up to 30 FPS; pointer and state events
-  // still call draw() immediately when the player interacts.
-  if ((moving || dragging) && time - lastRenderTime >= 33) {
+  if (moving && time - lastRenderTime >= 33) {
     lastRenderTime = time;
     draw();
   }
 
-  requestAnimationFrame(loop);
+  if (moving) {
+    requestAnimationFrame(loop);
+  } else {
+    gameLoopRunning = false;
+    lastTime = 0;
+    draw();
+  }
 }
 
 
 // Load the selected profiles before the first match.
 applyPlayerProfiles();
 
-// Start the game
+// Start the game without keeping an idle animation loop running.
 changeGameMode();
-requestAnimationFrame(loop);
 
 </script>
 </body>
