@@ -262,8 +262,9 @@ def online_state(data):
     room["players"][0]["score"] = state["playerScore"]
     if len(room["players"]) > 1:
         room["players"][1]["score"] = state["computerScore"]
+    # Stream the live board state without repeatedly rebuilding the room/player
+    # list. Room details are already sent on join, turn completion, and disconnect.
     socketio.emit("online_state", {"state": state}, to=code, include_self=False)
-    socketio.emit("room_update", public_room(room), to=code)
 
 
 @socketio.on("online_turn_complete")
