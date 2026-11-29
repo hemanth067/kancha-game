@@ -333,6 +333,20 @@ footer {
   .side-panel .rules { grid-column: auto; }
 }
 
+
+/* Player profile and selection screen */
+.profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.profile-card { padding:13px; border:1px solid rgba(169,232,179,.18); border-radius:14px; background:rgba(8,18,14,.28); }
+.profile-card h3 { font-size:13px; margin:0 0 10px; color:var(--gold); }
+.profile-fields { display:grid; grid-template-columns:1fr 74px; gap:8px; }
+.profile-fields input, .profile-fields select { min-width:0; width:100%; padding:10px; border-radius:9px; border:1px solid #52675b; background:#101a18; color:var(--text); font:inherit; }
+.profile-fields input[type=color] { height:39px; padding:4px; }
+.profile-card label, .online-profile label { display:block; color:var(--muted); font-size:11px; margin:0 0 5px; }
+.online-profile { display:grid; grid-template-columns:1fr 74px; gap:8px; margin:0 0 12px; }
+.online-profile input { min-width:0; width:100%; padding:10px; border-radius:9px; border:1px solid #52675b; background:#101a18; color:var(--text); font:inherit; }
+.online-profile input[type=color] { height:40px; padding:4px; }
+@media (max-width:560px) { .profile-grid { grid-template-columns:1fr; } }
+
 /* Kancha visual upgrade v1 */
 :root {
   --bg: #0b1512;
@@ -415,6 +429,35 @@ select:focus, input:focus {
   <div class="status">Game ready</div>
 </header>
 
+
+<section class="game-panel" style="margin-bottom:22px;" id="playerSelection">
+  <div class="game-top">
+    <h2>🧑‍🤝‍🧑 Player Selection & Profiles</h2>
+    <span class="pill">Customize players</span>
+  </div>
+  <p class="hint" style="margin-bottom:12px;">Choose player names, avatars and shooter marble colours before starting. These settings apply to offline and computer games.</p>
+  <div class="profile-grid">
+    <div class="profile-card">
+      <h3>Player 1</h3>
+      <div class="profile-fields">
+        <div><label for="player1Name">Player name</label><input id="player1Name" maxlength="20" value="Player 1"></div>
+        <div><label for="player1Avatar">Avatar</label><select id="player1Avatar"><option>😀</option><option>😎</option><option>🦊</option><option>🐯</option><option>🐼</option><option>🐸</option><option>🐵</option><option>🚀</option><option>⚽</option><option>👑</option></select></div>
+        <div style="grid-column:1/-1"><label for="player1Color">Shooter marble colour</label><input id="player1Color" type="color" value="#398de7"></div>
+      </div>
+    </div>
+    <div class="profile-card">
+      <h3>Player 2</h3>
+      <div class="profile-fields">
+        <div><label for="player2Name">Player name</label><input id="player2Name" maxlength="20" value="Player 2"></div>
+        <div><label for="player2Avatar">Avatar</label><select id="player2Avatar"><option>🟠</option><option>😺</option><option>🤖</option><option>🐻</option><option>🐼</option><option>🐰</option><option>🐲</option><option>🦁</option><option>🏆</option><option>🎯</option></select></div>
+        <div style="grid-column:1/-1"><label for="player2Color">Shooter marble colour</label><input id="player2Color" type="color" value="#e64b55"></div>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-primary" type="button" onclick="applyPlayerProfiles()">Save player profiles</button>
+  <span id="profileStatus" class="hint" style="margin-left:10px;" role="status">Default profiles are ready.</span>
+</section>
+
 <section class="game-panel" style="margin-bottom:22px;">
   <div class="game-top">
     <h2>🎮 Choose Game Mode</h2>
@@ -436,7 +479,11 @@ select:focus, input:focus {
       Your player name
     </label>
 
-    <input id="onlineName" type="text" maxlength="20" placeholder="Enter your name" style="width:100%;padding:12px;border-radius:10px;border:1px solid #52675b;background:#101a18;color:var(--text);font:inherit;margin-bottom:12px;">
+    <div class="online-profile">
+      <div><label for="onlineName">Your player name</label><input id="onlineName" type="text" maxlength="20" placeholder="Enter your name"></div>
+      <div><label for="onlineAvatar">Avatar</label><select id="onlineAvatar" style="width:100%;height:40px;border-radius:9px;background:#101a18;color:var(--text);border:1px solid #52675b;font:inherit;"><option>😀</option><option>😎</option><option>🦊</option><option>🐯</option><option>🐼</option><option>🐸</option><option>🤖</option><option>👑</option></select></div>
+      <div style="grid-column:1/-1"><label for="onlineColor">Your shooter marble colour</label><input id="onlineColor" type="color" value="#398de7"></div>
+    </div>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn btn-primary" type="button" onclick="createOnlineRoom()">Create room</button>
@@ -507,7 +554,7 @@ select:focus, input:focus {
 
       <div class="score">
         <div class="player">
-          <div class="avatar">🔵</div>
+          <div class="avatar" id="playerOneAvatarDisplay">😀</div>
           <span id="playerOneLabel">Player 1</span>
         </div>
         <div class="score-number" id="playerScore">0</div>
@@ -515,7 +562,7 @@ select:focus, input:focus {
 
       <div class="score">
         <div class="player">
-          <div class="avatar">🟠</div>
+          <div class="avatar" id="playerTwoAvatarDisplay">🟠</div>
           <span id="playerTwoLabel">Computer</span>
         </div>
         <div class="score-number" id="computerScore">0</div>
@@ -571,6 +618,10 @@ let onlineGameStarted = false;
 let onlineIsHost = false;
 let onlineLastSync = 0;
 let gameMode = "computer";
+let playerProfiles = {
+  player1: { name: "Player 1", avatar: "😀", color: "#398de7" },
+  player2: { name: "Player 2", avatar: "🟠", color: "#e64b55" }
+};
 
 const onlineStatusElement = document.getElementById("onlineStatus");
 const onlinePlayersElement = document.getElementById("onlinePlayers");
@@ -607,14 +658,17 @@ if (typeof io === "function") {
     const players = room.players || [];
 
     if (players[0]) {
-      document.getElementById("playerOneLabel").textContent =
-        players[0].name;
+      document.getElementById("playerOneLabel").textContent = players[0].name;
+      document.getElementById("playerOneAvatarDisplay").textContent = players[0].avatar || "😀";
+      playerProfiles.player1.color = players[0].color || playerProfiles.player1.color;
     }
 
     if (players[1]) {
-      document.getElementById("playerTwoLabel").textContent =
-        players[1].name;
+      document.getElementById("playerTwoLabel").textContent = players[1].name;
+      document.getElementById("playerTwoAvatarDisplay").textContent = players[1].avatar || "🟠";
+      playerProfiles.player2.color = players[1].color || playerProfiles.player2.color;
     }
+    updateUI();
   });
 
   socket.on("online_game_started", data => {
@@ -702,13 +756,15 @@ function createOnlineRoom() {
 
   const name =
     document.getElementById("onlineName").value.trim();
+  const avatar = document.getElementById("onlineAvatar").value;
+  const color = document.getElementById("onlineColor").value;
 
   if (!name) {
     alert("Please enter your player name.");
     return;
   }
 
-  socket.emit("create_online_room", { name }, response => {
+  socket.emit("create_online_room", { name, avatar, color }, response => {
     if (!response || !response.ok) {
       if (onlineStatusElement) {
         onlineStatusElement.textContent =
@@ -747,13 +803,15 @@ function joinOnlineRoom() {
 
   const room_code =
     document.getElementById("roomCode").value.trim().toUpperCase();
+  const avatar = document.getElementById("onlineAvatar").value;
+  const color = document.getElementById("onlineColor").value;
 
   if (!name || !room_code) {
     alert("Enter your name and the room code.");
     return;
   }
 
-  socket.emit("join_online_room", { name, room_code }, response => {
+  socket.emit("join_online_room", { name, room_code, avatar, color }, response => {
     if (!response || !response.ok) {
       if (onlineStatusElement) {
         onlineStatusElement.textContent =
@@ -772,6 +830,28 @@ function joinOnlineRoom() {
 
     updateOnlineRoomDisplay(response.room);
   });
+}
+
+
+function applyPlayerProfiles() {
+  playerProfiles.player1.name = document.getElementById("player1Name").value.trim() || "Player 1";
+  playerProfiles.player1.avatar = document.getElementById("player1Avatar").value;
+  playerProfiles.player1.color = document.getElementById("player1Color").value;
+  playerProfiles.player2.name = document.getElementById("player2Name").value.trim() || "Player 2";
+  playerProfiles.player2.avatar = document.getElementById("player2Avatar").value;
+  playerProfiles.player2.color = document.getElementById("player2Color").value;
+
+  document.getElementById("playerOneLabel").textContent =
+    gameMode === "computer" ? playerProfiles.player1.name : playerProfiles.player1.name;
+  document.getElementById("playerTwoLabel").textContent =
+    gameMode === "computer" ? "Computer" : playerProfiles.player2.name;
+  document.getElementById("playerOneAvatarDisplay").textContent = playerProfiles.player1.avatar;
+  document.getElementById("playerTwoAvatarDisplay").textContent =
+    gameMode === "computer" ? "🤖" : playerProfiles.player2.avatar;
+
+  document.getElementById("profileStatus").textContent = "Profiles saved for this game.";
+  updateUI();
+  draw();
 }
 
 
@@ -1029,7 +1109,17 @@ function updateUI() {
       : `Pull back from the shooter marble, then release to shoot (${turnName}).`;
 
   shooter.color =
-    turn === "player2" ? "#e64b55" : "#398de7";
+    turn === "player2" ? playerProfiles.player2.color : playerProfiles.player1.color;
+
+  document.getElementById("playerOneLabel").textContent =
+    gameMode === "computer" ? playerProfiles.player1.name : playerProfiles.player1.name;
+  if (gameMode === "computer") {
+    document.getElementById("playerTwoLabel").textContent = "Computer";
+    document.getElementById("playerTwoAvatarDisplay").textContent = "🤖";
+  } else if (gameMode === "local") {
+    document.getElementById("playerTwoLabel").textContent = playerProfiles.player2.name;
+    document.getElementById("playerTwoAvatarDisplay").textContent = playerProfiles.player2.avatar;
+  }
 }
 
 
@@ -1649,6 +1739,9 @@ function loop(time) {
   requestAnimationFrame(loop);
 }
 
+
+// Load the selected profiles before the first match.
+applyPlayerProfiles();
 
 // Start the game
 changeGameMode();
