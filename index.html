@@ -896,45 +896,6 @@ let gameOver = false;
 let shotCount = 0;
 let lastTime = 0;
 
-/* Cosmetic-only marble effects. These do not change game physics or online state. */
-let visualParticles = [];
-let trailFrame = 0;
-
-function addTrailParticle(x, y, color, strength = 1) {
-  visualParticles.push({
-    x: x + (Math.random() - .5) * 5,
-    y: y + (Math.random() - .5) * 5,
-    vx: (Math.random() - .5) * 1.2,
-    vy: (Math.random() - .5) * 1.2,
-    life: 18 + Math.random() * 12,
-    maxLife: 30,
-    size: 1.5 + Math.random() * 2.2 * strength,
-    color
-  });
-  if (visualParticles.length > 140) visualParticles.shift();
-}
-
-function updateVisualParticles() {
-  visualParticles = visualParticles.filter(p => p.life > 0);
-  visualParticles.forEach(p => {
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vx *= .97;
-    p.vy *= .97;
-    p.life--;
-  });
-}
-
-function drawVisualParticles() {
-  visualParticles.forEach(p => {
-    ctx.globalAlpha = Math.max(0, p.life / p.maxLife) * .62;
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * (p.life / p.maxLife), 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-}
 
 
 
@@ -1137,125 +1098,94 @@ function drawMarble(m) {
   ctx.stroke();
 }
 
-function draw() {
-  ctx.clearRect(0, 0, SIZE, SIZE);
+let arenaBackground = null;
 
-  // Warm sand surface with a soft natural light falloff.
-  const sand = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+function buildArenaBackground() {
+  const bg = document.createElement("canvas");
+  bg.width = SIZE;
+  bg.height = SIZE;
+  const g = bg.getContext("2d");
+
+  const sand = g.createLinearGradient(0, 0, SIZE, SIZE);
   sand.addColorStop(0, "#d6b17d");
   sand.addColorStop(.52, "#c8a06c");
   sand.addColorStop(1, "#b98d5b");
-  ctx.fillStyle = sand;
-  ctx.fillRect(0, 0, SIZE, SIZE);
+  g.fillStyle = sand;
+  g.fillRect(0, 0, SIZE, SIZE);
 
-  const surfaceGlow = ctx.createRadialGradient(235, 190, 20, 360, 360, 560);
-  surfaceGlow.addColorStop(0, "rgba(255,239,200,.16)");
-  surfaceGlow.addColorStop(1, "rgba(75,48,25,.13)");
-  ctx.fillStyle = surfaceGlow;
-  ctx.fillRect(0, 0, SIZE, SIZE);
+  const glow = g.createRadialGradient(235, 190, 20, 360, 360, 560);
+  glow.addColorStop(0, "rgba(255,239,200,.16)");
+  glow.addColorStop(1, "rgba(75,48,25,.13)");
+  g.fillStyle = glow;
+  g.fillRect(0, 0, SIZE, SIZE);
 
-  // Ground texture
   for (let i = 0; i < 140; i++) {
     const x = (i * 97) % SIZE;
     const y = (i * 173) % SIZE;
-
-    ctx.fillStyle =
-      i % 2 ? "#b88f5e" : "#d5b17c";
-
-    ctx.fillRect(x, y, 2, 2);
+    g.fillStyle = i % 2 ? "#b88f5e" : "#d5b17c";
+    g.fillRect(x, y, 2, 2);
   }
 
-  // Circle shadow
-  ctx.beginPath();
-  ctx.arc(
-    center.x, center.y + 5,
-    circleRadius, 0, Math.PI * 2
-  );
-  ctx.fillStyle = "rgba(63,43,24,.2)";
-  ctx.fill();
+  g.beginPath();
+  g.arc(center.x, center.y + 5, circleRadius, 0, Math.PI * 2);
+  g.fillStyle = "rgba(63,43,24,.2)";
+  g.fill();
 
-  // Circle
-  ctx.beginPath();
-  ctx.arc(
-    center.x, center.y,
-    circleRadius, 0, Math.PI * 2
-  );
-  const arenaFill = ctx.createRadialGradient(
-    center.x - 75, center.y - 95, 25,
-    center.x, center.y, circleRadius + 20
-  );
+  g.beginPath();
+  g.arc(center.x, center.y, circleRadius, 0, Math.PI * 2);
+  const arenaFill = g.createRadialGradient(center.x - 75, center.y - 95, 25, center.x, center.y, circleRadius + 20);
   arenaFill.addColorStop(0, "#cda36d");
   arenaFill.addColorStop(.72, "#bd925b");
   arenaFill.addColorStop(1, "#a97d4d");
-  ctx.fillStyle = arenaFill;
-  ctx.fill();
-  ctx.strokeStyle = "#74502e";
-  ctx.lineWidth = 7;
-  ctx.stroke();
+  g.fillStyle = arenaFill;
+  g.fill();
+  g.strokeStyle = "#74502e";
+  g.lineWidth = 7;
+  g.stroke();
 
-  ctx.beginPath();
-  ctx.arc(
-    center.x, center.y,
-    circleRadius - 8, 0, Math.PI * 2
-  );
-  ctx.strokeStyle = "rgba(255,235,190,.45)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  g.beginPath();
+  g.arc(center.x, center.y, circleRadius - 8, 0, Math.PI * 2);
+  g.strokeStyle = "rgba(255,235,190,.45)";
+  g.lineWidth = 2;
+  g.stroke();
+  return bg;
+}
 
+function draw() {
+  if (!arenaBackground) arenaBackground = buildArenaBackground();
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.drawImage(arenaBackground, 0, 0);
   targets.forEach(drawMarble);
   drawMarble(shooter);
-  drawVisualParticles();
 
-  // Aiming indicator
   if (dragging && pointer && isHumanTurn()) {
     const dx = shooter.x - pointer.x;
     const dy = shooter.y - pointer.y;
     const distance = Math.hypot(dx, dy);
     const power = Math.min(distance, 160);
-
     ctx.beginPath();
     ctx.moveTo(shooter.x, shooter.y);
-    ctx.lineTo(
-      shooter.x + dx / Math.max(distance, 1) * power,
-      shooter.y + dy / Math.max(distance, 1) * power
-    );
-
+    ctx.lineTo(shooter.x + dx / Math.max(distance, 1) * power,
+      shooter.y + dy / Math.max(distance, 1) * power);
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 4;
     ctx.setLineDash([10, 8]);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Direction arrow
     const angle = Math.atan2(dy, dx);
-
-    const tipX =
-      shooter.x + dx / Math.max(distance, 1) * power;
-
-    const tipY =
-      shooter.y + dy / Math.max(distance, 1) * power;
-
+    const tipX = shooter.x + dx / Math.max(distance, 1) * power;
+    const tipY = shooter.y + dy / Math.max(distance, 1) * power;
     ctx.beginPath();
     ctx.moveTo(tipX, tipY);
-
-    ctx.lineTo(
-      tipX - 12 * Math.cos(angle - .5),
-      tipY - 12 * Math.sin(angle - .5)
-    );
-
-    ctx.lineTo(
-      tipX - 12 * Math.cos(angle + .5),
-      tipY - 12 * Math.sin(angle + .5)
-    );
-
+    ctx.lineTo(tipX - 12 * Math.cos(angle - .5), tipY - 12 * Math.sin(angle - .5));
+    ctx.lineTo(tipX - 12 * Math.cos(angle + .5), tipY - 12 * Math.sin(angle + .5));
     ctx.closePath();
     ctx.fillStyle = "#ffffff";
     ctx.fill();
-
     updatePower(power);
   }
 }
-
 
 function getPointer(e) {
   const rect = canvas.getBoundingClientRect();
@@ -1357,14 +1287,6 @@ function physics(dt) {
 
     m.x += m.vx * frame;
     m.y += m.vy * frame;
-
-    // Small cosmetic trail behind the moving shooter marble.
-    if (m === shooter && Math.hypot(m.vx, m.vy) > 1.2) {
-      trailFrame++;
-      if (trailFrame % 2 === 0) {
-        addTrailParticle(m.x - m.vx * 1.3, m.y - m.vy * 1.3, "#fff0c9", .75);
-      }
-    }
 
     const friction = Math.pow(.986, frame);
 
@@ -1697,7 +1619,6 @@ function loop(time) {
     checkTurn();
   }
 
-  updateVisualParticles();
 
   if (
     gameMode === "online" &&
