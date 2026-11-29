@@ -1031,7 +1031,7 @@ const LEVELS = Array.from({length:20},(_,i)=>{
   ];
   return {id:stage,world:LEVEL_THEMES[worldIndex].world,emoji:LEVEL_THEMES[worldIndex].emoji,
     name:"Level "+stage,targetCount,challenge:challenges[Math.min(3,Math.floor((stage-1)%4))],
-    colors:LEVEL_THEMES[worldIndex].arena};
+    note:LEVEL_THEMES[worldIndex].note,colors:LEVEL_THEMES[worldIndex].arena};
 });
 let currentLevel=1;
 let unlockedLevel=1;
@@ -1092,7 +1092,7 @@ function completeCurrentLevel(){
   saveLevelProgress();
   renderLevelPanel();
   const reward="Level "+currentLevel+" cleared! "+ "★".repeat(stars)+" — "+(stars*10+(currentLevel%5===0?25:0))+" coins earned.";
-  document.getElementById("endText").textContent=reward+" "+(currentLevel<20?"Next level unlocked!":"You completed all 20 levels — Champion!");
+  return reward+" "+(currentLevel<20?"Next level unlocked!":"You completed all 20 levels — Champion!");
 }
 
 const canvas = document.getElementById("board");
@@ -1816,7 +1816,7 @@ function finishGame() {
   }
 
   gameOver = true;
-  if (targets.every(m=>!m.active)) completeCurrentLevel();
+  const levelReward = targets.every(m=>!m.active) ? completeCurrentLevel() : "";
 
   const firstName =
     gameMode === "computer"
@@ -1841,7 +1841,8 @@ function finishGame() {
       : `${winner} wins! 🎉`;
 
   document.getElementById("endText").textContent =
-    `Final score: ${firstName} ${playerScore} — ${secondName} ${computerScore}`;
+    `Final score: ${firstName} ${playerScore} — ${secondName} ${computerScore}` +
+    (levelReward ? " · " + levelReward : "");
 
   document.getElementById("overlay").classList.add("show");
 }
