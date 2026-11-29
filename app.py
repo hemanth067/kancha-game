@@ -77,7 +77,12 @@ def clean_state(state):
     turn = state.get("turn")
     if turn not in ("player1", "player2"):
         return None
+    try:
+        level_id = max(1, min(20, int(state.get("levelId", 1))))
+    except (TypeError, ValueError):
+        level_id = 1
     return {
+        "levelId": level_id,
         "targets": [{k: m[k] for k in allowed_marble_keys} for m in targets],
         "shooter": {k: shooter[k] for k in allowed_marble_keys},
         "playerScore": max(0, min(int(state.get("playerScore", 0)), TOTAL_MARBLES)),
