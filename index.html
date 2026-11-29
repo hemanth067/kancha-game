@@ -552,6 +552,7 @@ select:focus, input:focus {
         <div class="overlay-card">
           <h2 id="endTitle">Game over!</h2>
           <p id="endText">Start a new game to play again.</p>
+          <button class="btn btn-primary" id="nextLevelButton" style="display:none;margin:0 0 10px;" onclick="goToNextLevel()">➡️ Next level</button>
           <button class="btn btn-primary" onclick="newGame()">
             Play again
           </button>
@@ -1083,6 +1084,16 @@ function startSelectedLevel(){
   }
   newGame();
 }
+function goToNextLevel(){
+  if(currentLevel>=20)return;
+  if(gameMode==="online"&&onlineGameStarted&&!onlineIsHost){
+    if(onlineStatusElement)onlineStatusElement.textContent="The room host chooses the next level.";
+    return;
+  }
+  currentLevel=Math.min(20,currentLevel+1);
+  renderLevelPanel();
+  newGame();
+}
 function completeCurrentLevel(){
   const stars=shotCount<=3?3:shotCount<=6?2:1;
   const old=Number(levelStars[currentLevel])||0;
@@ -1191,6 +1202,8 @@ function newGame(skipOnlineBroadcast = false) {
   );
 
   arenaBackground = null;
+  const nextButton=document.getElementById("nextLevelButton");
+  if(nextButton)nextButton.style.display="none";
   document.getElementById("overlay").classList.remove("show");
 
   updateUI();
@@ -1816,7 +1829,10 @@ function finishGame() {
   }
 
   gameOver = true;
-  const levelReward = targets.every(m=>!m.active) ? completeCurrentLevel() : "";
+  const levelCleared = targets.length>0 && targets.every(m=>!m.active);
+  const levelReward = levelCleared ? completeCurrentLevel() : "";
+  const nextButton=document.getElementById("nextLevelButton");
+  if(nextButton)nextButton.style.display=levelCleared && currentLevel<20 ? "inline-flex" : "none";
 
   const firstName =
     gameMode === "computer"
@@ -1836,9 +1852,11 @@ function finishGame() {
         : "Nobody";
 
   document.getElementById("endTitle").textContent =
-    winner === "Nobody"
-      ? "It's a tie!"
-      : `${winner} wins! 🎉`;
+    levelCleared
+      ? "🎉 LEVEL " + currentLevel + " CLEARED!"
+      : winner === "Nobody"
+        ? "It's a tie!"
+        : `${winner} wins! 🎉`;
 
   document.getElementById("endText").textContent =
     `Final score: ${firstName} ${playerScore} — ${secondName} ${computerScore}` +
