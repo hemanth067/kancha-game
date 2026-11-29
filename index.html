@@ -1486,6 +1486,7 @@ function checkTurn() {
   shooter.vy = 0;
 
   updateUI();
+  draw();
 
   if (
     gameMode === "online" &&
@@ -1603,7 +1604,9 @@ function finishGame() {
 }
 
 
-// Main game loop
+// Main game loop: keep physics smooth, but avoid redrawing an idle board.
+let lastRenderTime = 0;
+
 function loop(time) {
   const dt = lastTime
     ? Math.min(time - lastTime, 33)
@@ -1619,23 +1622,30 @@ function loop(time) {
     checkTurn();
   }
 
-
+  // Send online updates only while the marbles are moving.
+  // The final stopped state is sent by checkTurn().
   if (
+    moving &&
     gameMode === "online" &&
     onlineIsHost &&
     onlineGameStarted &&
     socket &&
-    time - onlineLastSync > 60
+    time - onlineLastSync > 100
   ) {
     onlineLastSync = time;
-
     socket.emit("online_state", {
       room_code: onlineRoomCode,
       state: getOnlineState()
     });
   }
 
-  draw();
+  // Render gameplay at up to 30 FPS; pointer and state events
+  // still call draw() immediately when the player interacts.
+  if ((moving || dragging) && time - lastRenderTime >= 33) {
+    lastRenderTime = time;
+    draw();
+  }
+
   requestAnimationFrame(loop);
 }
 
