@@ -38,7 +38,7 @@ def public_room(room):
         "room_code": room["room_code"],
         "status": room["status"],
         "players": [
-            {"name": player["name"], "score": player.get("score", 0)}
+            {"name": player["name"], "avatar": player.get("avatar", "😀"), "color": player.get("color", "#398de7"), "score": player.get("score", 0)}
             for player in room["players"]
         ],
     }
@@ -182,14 +182,18 @@ def get_leaderboard():
 def create_online_room(data):
     data = data or {}
     name = str(data.get("name", "")).strip()[:20]
+    avatar = str(data.get("avatar", "😀"))[:8]
+    color = str(data.get("color", "#398de7"))[:7]
     if not name:
         return {"ok": False, "error": "Enter your player name."}
+    if len(color) != 7 or not color.startswith("#"):
+        color = "#398de7"
 
     code = make_room_code()
     room = {
         "room_code": code,
         "status": "waiting",
-        "players": [{"sid": request.sid, "name": name, "score": 0}],
+        "players": [{"sid": request.sid, "name": name, "avatar": avatar, "color": color, "score": 0}],
         "turn_index": 0,
         "last_state": None,
     }
@@ -202,6 +206,10 @@ def create_online_room(data):
 def join_online_room(data):
     data = data or {}
     name = str(data.get("name", "")).strip()[:20]
+    avatar = str(data.get("avatar", "😀"))[:8]
+    color = str(data.get("color", "#398de7"))[:7]
+    if len(color) != 7 or not color.startswith("#"):
+        color = "#e64b55"
     code = str(data.get("room_code", "")).strip().upper()
     if not name or not code:
         return {"ok": False, "error": "Enter your name and room code."}
@@ -214,7 +222,7 @@ def join_online_room(data):
     if len(room["players"]) >= MAX_ONLINE_PLAYERS:
         return {"ok": False, "error": "This room already has two players."}
 
-    room["players"].append({"sid": request.sid, "name": name, "score": 0})
+    room["players"].append({"sid": request.sid, "name": name, "avatar": avatar, "color": color, "score": 0})
     room["status"] = "playing"
     room["turn_index"] = 0
     join_room(code)
