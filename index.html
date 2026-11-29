@@ -412,6 +412,16 @@ select:focus, input:focus {
   .btn { transition: none; }
 }
 
+.level-panel { overflow:hidden; }
+.level-head,.level-bottom { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.level-head strong { color:var(--gold);font-size:16px; }
+.level-reward { text-align:right;white-space:nowrap; }
+.level-reward span { display:block;color:var(--gold);letter-spacing:2px;font-size:17px; }
+.level-reward small { display:block;color:var(--muted);font-size:11px;margin-top:4px; }
+.level-bottom { margin-top:12px; }
+.level-bottom .hint { flex:1; }
+.level-panel select:disabled { opacity:.55; }
+@media(max-width:560px){.level-head,.level-bottom{align-items:flex-start;flex-direction:column}.level-reward{text-align:left}}
 </style>
 </head>
 
@@ -513,6 +523,18 @@ select:focus, input:focus {
   <p id="modeHelp" style="color:var(--muted);font-size:12px;line-height:1.5;">
     Play against the computer.
   </p>
+</section>
+
+<section class="game-panel level-panel" style="margin-bottom:22px;">
+  <div class="game-top"><h2>🗺️ Adventure Levels</h2><span class="pill" id="levelProgressBadge">Level 1 / 20</span></div>
+  <div class="level-head">
+    <div><strong id="levelWorldName">🌿 Village World</strong><p class="hint" id="levelChallenge">Warm up your aim in the village arena.</p></div>
+    <div class="level-reward"><span id="levelStars">☆☆☆</span><small id="levelCoins">🪙 0 coins</small></div>
+  </div>
+  <label for="levelSelect" style="display:block;color:var(--muted);font-size:12px;margin:12px 0 6px;">Choose an unlocked level</label>
+  <select id="levelSelect" onchange="selectLevel(this.value)" style="width:100%;padding:11px;border-radius:10px;border:1px solid #52675b;background:#101a18;color:var(--text);font:inherit;">
+  </select>
+  <div class="level-bottom"><span id="levelStatus" class="hint">Complete a level to unlock the next one.</span><button class="btn btn-primary" type="button" onclick="startSelectedLevel()">▶ Start level</button></div>
 </section>
 
 <main class="layout">
@@ -989,6 +1011,90 @@ async function finishBackendGame() {
 }
 
 
+// Lightweight 20-stage adventure system. Progress is saved locally.
+const LEVEL_THEMES = [
+  { world:"Village World", emoji:"🌿", arena:["#d6b17d","#c8a06c","#b98d5b"], note:"A friendly warm-up with open marble formations." },
+  { world:"Forest World", emoji:"🌲", arena:["#9dbb79","#789c5e","#52794c"], note:"Tighter formations challenge your precision." },
+  { world:"Ice World", emoji:"❄️", arena:["#c8e5ed","#a6d2df","#79b5ca"], note:"Cool colours and compact target patterns." },
+  { world:"Lava World", emoji:"🌋", arena:["#d78a55","#bd6345","#873f35"], note:"A fiery arena with demanding formations." },
+  { world:"Champion World", emoji:"🏆", arena:["#d8bd78","#b9954f","#80652f"], note:"Final championship stages for skilled players." }
+];
+const LEVELS = Array.from({length:20},(_,i)=>{
+  const worldIndex=Math.min(4,Math.floor(i/4));
+  const stage=i+1;
+  const targetCount=Math.min(13,7+Math.floor(i*6/19));
+  const challenges=[
+    "Open formation — learn your angles.",
+    "Tighter cluster — plan every shot.",
+    "Precision round — make each shot count.",
+    "Champion pattern — clear the arena!"
+  ];
+  return {id:stage,world:LEVEL_THEMES[worldIndex].world,emoji:LEVEL_THEMES[worldIndex].emoji,
+    name:"Level "+stage,targetCount,challenge:challenges[Math.min(3,Math.floor((stage-1)%4))],
+    colors:LEVEL_THEMES[worldIndex].arena};
+});
+let currentLevel=1;
+let unlockedLevel=1;
+let totalCoins=0;
+let levelStars={};
+function loadLevelProgress(){
+  try{
+    const p=JSON.parse(localStorage.getItem("kanchaLevelProgress")||"{}");
+    unlockedLevel=Math.max(1,Math.min(20,Number(p.unlockedLevel)||1));
+    totalCoins=Math.max(0,Number(p.totalCoins)||0);
+    levelStars=p.levelStars&&typeof p.levelStars==="object"?p.levelStars:{};
+  }catch(e){console.warn("Level progress could not be loaded.",e);}
+}
+function saveLevelProgress(){
+  try{localStorage.setItem("kanchaLevelProgress",JSON.stringify({unlockedLevel,totalCoins,levelStars}));}
+  catch(e){console.warn("Level progress could not be saved.",e);}
+}
+function renderLevelPanel(){
+  const select=document.getElementById("levelSelect");
+  if(!select)return;
+  select.innerHTML="";
+  LEVELS.forEach(level=>{
+    const option=document.createElement("option");
+    option.value=String(level.id);
+    const locked=level.id>unlockedLevel;
+    const stars=Number(levelStars[level.id])||0;
+    option.textContent=(locked?"🔒 ":"")+level.emoji+" "+level.name+(stars?"  "+"★".repeat(stars):"");
+    option.disabled=locked;
+    select.appendChild(option);
+  });
+  select.value=String(currentLevel);
+  const level=LEVELS[currentLevel-1];
+  document.getElementById("levelProgressBadge").textContent="Level "+currentLevel+" / 20";
+  document.getElementById("levelWorldName").textContent=level.emoji+" "+level.world;
+  document.getElementById("levelChallenge").textContent=level.challenge+" "+level.note;
+  document.getElementById("levelStars").textContent="★".repeat(Number(levelStars[currentLevel])||0)+"☆".repeat(3-(Number(levelStars[currentLevel])||0));
+  document.getElementById("levelCoins").textContent="🪙 "+totalCoins+" coins";
+  document.getElementById("levelStatus").textContent=currentLevel<unlockedLevel?"Replay this unlocked stage and improve your stars.": "Clear all targets to unlock the next stage.";
+}
+function selectLevel(value){
+  const chosen=Math.max(1,Math.min(20,Number(value)||1));
+  if(chosen>unlockedLevel){renderLevelPanel();return;}
+  currentLevel=chosen;renderLevelPanel();
+}
+function startSelectedLevel(){
+  if(gameMode==="online"&&onlineGameStarted&&!onlineIsHost){
+    onlineStatusElement.textContent="The room host chooses the level for this online match.";
+    return;
+  }
+  newGame();
+}
+function completeCurrentLevel(){
+  const stars=shotCount<=3?3:shotCount<=6?2:1;
+  const old=Number(levelStars[currentLevel])||0;
+  levelStars[currentLevel]=Math.max(old,stars);
+  totalCoins+=stars*10+(currentLevel%5===0?25:0);
+  unlockedLevel=Math.max(unlockedLevel,Math.min(20,currentLevel+1));
+  saveLevelProgress();
+  renderLevelPanel();
+  const reward="Level "+currentLevel+" cleared! "+ "★".repeat(stars)+" — "+(stars*10+(currentLevel%5===0?25:0))+" coins earned.";
+  document.getElementById("endText").textContent=reward+" "+(currentLevel<20?"Next level unlocked!":"You completed all 20 levels — Champion!");
+}
+
 const canvas = document.getElementById("board");
 const ctx = canvas.getContext("2d");
 
@@ -1063,15 +1169,13 @@ function newGame(skipOnlineBroadcast = false) {
   pointer = null;
   shotCount = 0;
 
-  // Arrange the target marbles in the center.
-  const positions = [
-    [0, 0], [55, 0], [-55, 0],
-    [28, 48], [-28, 48],
-    [28, -48], [-28, -48],
-    [0, 96], [0, -96], [82, 48],
-    [-82, 48], [82, -48], [-82, -48]
+  // Build a deterministic, level-specific target formation.
+  const basePositions = [
+    [0,0],[55,0],[-55,0],[28,48],[-28,48],[28,-48],[-28,-48],
+    [0,96],[0,-96],[82,48],[-82,48],[82,-48],[-82,-48]
   ];
-
+  const level = LEVELS[currentLevel-1];
+  const positions = basePositions.slice(0,level.targetCount);
   positions.forEach((pos, i) => {
     targets.push(createMarble(
       center.x + pos[0],
@@ -1086,6 +1190,7 @@ function newGame(skipOnlineBroadcast = false) {
     "#398de7", "shooter"
   );
 
+  arenaBackground = null;
   document.getElementById("overlay").classList.remove("show");
 
   updateUI();
@@ -1234,10 +1339,11 @@ function buildArenaBackground() {
   bg.height = SIZE;
   const g = bg.getContext("2d");
 
+  const palette=LEVELS[currentLevel-1].colors;
   const sand = g.createLinearGradient(0, 0, SIZE, SIZE);
-  sand.addColorStop(0, "#d6b17d");
-  sand.addColorStop(.52, "#c8a06c");
-  sand.addColorStop(1, "#b98d5b");
+  sand.addColorStop(0, palette[0]);
+  sand.addColorStop(.52, palette[1]);
+  sand.addColorStop(1, palette[2]);
   g.fillStyle = sand;
   g.fillRect(0, 0, SIZE, SIZE);
 
@@ -1634,6 +1740,7 @@ function checkTurn() {
 // Prepare game state for online players
 function getOnlineState() {
   return {
+    levelId: currentLevel,
     targets: targets.map(m => ({ ...m })),
     shooter: { ...shooter },
     playerScore,
@@ -1650,6 +1757,11 @@ function getOnlineState() {
 function applyOnlineState(state) {
   if (!state) return;
 
+  if (Number.isInteger(Number(state.levelId)) && Number(state.levelId)>=1 && Number(state.levelId)<=20) {
+    currentLevel=Number(state.levelId);
+    renderLevelPanel();
+    arenaBackground=null;
+  }
   targets =
     (state.targets || []).map(m => ({ ...m }));
 
@@ -1704,6 +1816,7 @@ function finishGame() {
   }
 
   gameOver = true;
+  if (targets.every(m=>!m.active)) completeCurrentLevel();
 
   const firstName =
     gameMode === "computer"
@@ -1792,7 +1905,9 @@ function loop(time) {
 }
 
 
-// Restore saved profiles before the first match.
+// Restore saved profiles and adventure progress before the first match.
+loadLevelProgress();
+renderLevelPanel();
 loadPlayerProfiles();
 applyPlayerProfiles();
 
