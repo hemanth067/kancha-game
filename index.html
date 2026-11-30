@@ -844,6 +844,7 @@ canvas { image-rendering:auto; }
     <div class="game-top">
       <h2>Marble arena</h2>
       <span class="pill" id="turnBadge">Your turn</span>
+      <button class="btn btn-secondary" id="polaiLagCheck" type="button" onclick="runPolaiLagCheck()" style="font-size:12px;padding:6px 10px;">Run lag check</button>
     </div>
 
     <div class="board-wrap">
@@ -861,6 +862,8 @@ canvas { image-rendering:auto; }
         </div>
       </div>
     </div>
+
+    <p id="polaiLagResult" role="status" style="font-size:12px;margin:6px 0;color:#6b4a32;">Performance check: not run</p>
 
     <div class="game-controls">
       <p class="hint" id="hint">
@@ -2436,6 +2439,48 @@ function loop(time) {
   }
 }
 
+
+// Short, user-triggered performance check. Runs only when the player clicks the button.
+function runPolaiLagCheck() {
+  const button = document.getElementById("polaiLagCheck");
+  const result = document.getElementById("polaiLagResult");
+  if (!button || !result || button.disabled) return;
+  button.disabled = true;
+  result.textContent = "Performance check running for 5 seconds… keep the page idle.";
+  const samples = [];
+  const start = performance.now();
+  let previous = start;
+  let longTasks = 0;
+  let observer = null;
+  try {
+    if ("PerformanceObserver" in window &&
+        PerformanceObserver.supportedEntryTypes &&
+        PerformanceObserver.supportedEntryTypes.includes("longtask")) {
+      observer = new PerformanceObserver(list => { longTasks += list.getEntries().length; });
+      observer.observe({ type: "longtask", buffered: false });
+    }
+  } catch (_) {}
+  function sample(now) {
+    samples.push(now - previous);
+    previous = now;
+    if (now - start < 5000) {
+      requestAnimationFrame(sample);
+      return;
+    }
+    if (observer) observer.disconnect();
+    const valid = samples.slice(1).sort((a,b) => a-b);
+    const average = valid.reduce((sum,n) => sum+n,0) / Math.max(1,valid.length);
+    const p95 = valid[Math.min(valid.length-1, Math.floor(valid.length*.95))] || 0;
+    const slowFrames = valid.filter(n => n > 33).length;
+    const maxFrame = Math.max(0,...valid);
+    result.textContent = "Idle check: " + (1000/Math.max(1,average)).toFixed(0) +
+      " average FPS · " + slowFrames + " slow frames · " +
+      "max gap " + maxFrame.toFixed(0) + " ms · " +
+      longTasks + " long tasks · p95 " + p95.toFixed(0) + " ms";
+    button.disabled = false;
+  }
+  requestAnimationFrame(sample);
+}
 
 // Restore saved profiles and adventure progress before the first match.
 loadLevelProgress();
