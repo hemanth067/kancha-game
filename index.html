@@ -1635,6 +1635,7 @@ function physics(dt) {
           (a.vy - b.vy) * ny;
 
         if (relative > 0) {
+          playMarbleHitSound(relative);
           a.vx -= relative * nx;
           a.vy -= relative * ny;
 
@@ -1848,7 +1849,37 @@ function finishGame() {
   }
 
 let gameSoundEnabled = true;
+let marbleAudioContext = null;
+let lastMarbleHitSoundAt = 0;
 try { gameSoundEnabled = localStorage.getItem("kanchaGameSound") !== "off"; } catch (_) {}
+
+function playMarbleHitSound(impactSpeed) {
+  if (!gameSoundEnabled || impactSpeed < 0.8) return;
+  const now = performance.now();
+  if (now - lastMarbleHitSoundAt < 65) return;
+  lastMarbleHitSoundAt = now;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!marbleAudioContext) marbleAudioContext = new AudioCtx();
+    const ctx = marbleAudioContext;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const strength = Math.min(1, impactSpeed / 12);
+    const start = ctx.currentTime;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(900 + strength * 650, start);
+    oscillator.frequency.exponentialRampToValueAtTime(420 + strength * 160, start + 0.055);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.035 + strength * 0.07, start + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.075);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.08);
+  } catch (_) {}
+}
 
 function toggleGameSound() {
   gameSoundEnabled = !gameSoundEnabled;
