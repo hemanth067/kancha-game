@@ -342,6 +342,11 @@ footer {
 .profile-fields input, .profile-fields select { min-width:0; width:100%; padding:10px; border-radius:9px; border:1px solid #52675b; background:#101a18; color:var(--text); font:inherit; }
 .profile-fields input[type=color] { height:39px; padding:4px; }
 .profile-card label, .online-profile label { display:block; color:var(--muted); font-size:11px; margin:0 0 5px; }
+.profile-card { position:relative; overflow:hidden; }
+.profile-card:before { content:""; position:absolute; width:110px;height:110px;right:-48px;top:-58px;border-radius:50%;background:rgba(241,197,107,.07);pointer-events:none; }
+.profile-card h3 { display:flex;align-items:center;gap:8px; }
+.profile-card h3:before { content:"🎮";font-size:17px; }
+.profile-fields select:focus,.profile-fields input:focus { outline:2px solid rgba(241,197,107,.55);outline-offset:1px; }
 .online-profile { display:grid; grid-template-columns:1fr 74px; gap:8px; margin:0 0 12px; }
 .online-profile input { min-width:0; width:100%; padding:10px; border-radius:9px; border:1px solid #52675b; background:#101a18; color:var(--text); font:inherit; }
 .online-profile input[type=color] { height:40px; padding:4px; }
@@ -462,16 +467,18 @@ select:focus, input:focus {
       <h3>Player 1</h3>
       <div class="profile-fields">
         <div><label for="player1Name">Player name</label><input id="player1Name" maxlength="20" value="Player 1"></div>
-        <div><label for="player1Avatar">Avatar</label><select id="player1Avatar"><option>😀</option><option>😎</option><option>🦊</option><option>🐯</option><option>🐼</option><option>🐸</option><option>🐵</option><option>🚀</option><option>⚽</option><option>👑</option></select></div>
-        <div style="grid-column:1/-1"><label for="player1Color">Shooter marble colour</label><input id="player1Color" type="color" value="#398de7"></div>
+        <div><label for="player1Avatar">Character</label><select id="player1Avatar"><option value="😀">😀 Rookie</option><option value="😎">😎 Cool Pro</option><option value="🦊">🦊 Fox (Lv. 2)</option><option value="🐯">🐯 Tiger (Lv. 3)</option><option value="🐼">🐼 Panda (Lv. 4)</option><option value="🐸">🐸 Frog (Lv. 5)</option><option value="🐵">🐵 Monkey (Lv. 6)</option><option value="🚀">🚀 Space Ace (Lv. 8)</option><option value="⚽">⚽ Striker (Lv. 10)</option><option value="👑">👑 Champion (Lv. 15)</option></select></div>
+        <div style="grid-column:1/-1"><label for="player1Color">Marble base colour</label><input id="player1Color" type="color" value="#398de7"></div>
+        <div style="grid-column:1/-1"><label for="player1Finish">Marble design</label><select id="player1Finish"><option value="classic">🔵 Classic glass</option><option value="pearl">✨ Pearl (Lv. 2)</option><option value="neon">💡 Neon (Lv. 4)</option><option value="galaxy">🌌 Galaxy (Lv. 7)</option></select></div>
       </div>
     </div>
     <div class="profile-card">
       <h3>Player 2</h3>
       <div class="profile-fields">
         <div><label for="player2Name">Player name</label><input id="player2Name" maxlength="20" value="Player 2"></div>
-        <div><label for="player2Avatar">Avatar</label><select id="player2Avatar"><option>🟠</option><option>😺</option><option>🤖</option><option>🐻</option><option>🐼</option><option>🐰</option><option>🐲</option><option>🦁</option><option>🏆</option><option>🎯</option></select></div>
-        <div style="grid-column:1/-1"><label for="player2Color">Shooter marble colour</label><input id="player2Color" type="color" value="#e64b55"></div>
+        <div><label for="player2Avatar">Character</label><select id="player2Avatar"><option value="🟠">🟠 Rookie</option><option value="😺">😺 Cat Pro</option><option value="🤖">🤖 Robot</option><option value="🐻">🐻 Bear (Lv. 2)</option><option value="🐼">🐼 Panda (Lv. 4)</option><option value="🐰">🐰 Bunny (Lv. 5)</option><option value="🐲">🐲 Dragon (Lv. 8)</option><option value="🦁">🦁 Lion (Lv. 10)</option><option value="🏆">🏆 Trophy (Lv. 15)</option><option value="🎯">🎯 Sharpshooter (Lv. 6)</option></select></div>
+        <div style="grid-column:1/-1"><label for="player2Color">Marble base colour</label><input id="player2Color" type="color" value="#e64b55"></div>
+        <div style="grid-column:1/-1"><label for="player2Finish">Marble design</label><select id="player2Finish"><option value="classic">🔴 Classic glass</option><option value="pearl">✨ Pearl (Lv. 2)</option><option value="neon">💡 Neon (Lv. 4)</option><option value="galaxy">🌌 Galaxy (Lv. 7)</option></select></div>
       </div>
     </div>
   </div>
@@ -654,8 +661,8 @@ let onlineIsHost = false;
 let onlineLastSync = 0;
 let gameMode = "computer";
 let playerProfiles = {
-  player1: { name: "Player 1", avatar: "😀", color: "#398de7" },
-  player2: { name: "Player 2", avatar: "🟠", color: "#e64b55" }
+  player1: { name: "Player 1", avatar: "😀", color: "#398de7", finish: "classic" },
+  player2: { name: "Player 2", avatar: "🟠", color: "#e64b55", finish: "classic" }
 };
 
 const onlineStatusElement = document.getElementById("onlineStatus");
@@ -878,23 +885,27 @@ function loadPlayerProfiles() {
       playerProfiles.player1 = {
         name: String(saved.player1.name || "Player 1").slice(0, 20),
         avatar: String(saved.player1.avatar || "😀"),
-        color: /^#[0-9a-fA-F]{6}$/.test(saved.player1.color) ? saved.player1.color : "#398de7"
+        color: /^#[0-9a-fA-F]{6}$/.test(saved.player1.color) ? saved.player1.color : "#398de7",
+        finish: ["classic","pearl","neon","galaxy"].includes(saved.player1.finish) ? saved.player1.finish : "classic"
       };
     }
     if (saved.player2) {
       playerProfiles.player2 = {
         name: String(saved.player2.name || "Player 2").slice(0, 20),
         avatar: String(saved.player2.avatar || "🟠"),
-        color: /^#[0-9a-fA-F]{6}$/.test(saved.player2.color) ? saved.player2.color : "#e64b55"
+        color: /^#[0-9a-fA-F]{6}$/.test(saved.player2.color) ? saved.player2.color : "#e64b55",
+        finish: ["classic","pearl","neon","galaxy"].includes(saved.player2.finish) ? saved.player2.finish : "classic"
       };
     }
 
     document.getElementById("player1Name").value = playerProfiles.player1.name;
     document.getElementById("player1Avatar").value = playerProfiles.player1.avatar;
     document.getElementById("player1Color").value = playerProfiles.player1.color;
+    document.getElementById("player1Finish").value = playerProfiles.player1.finish || "classic";
     document.getElementById("player2Name").value = playerProfiles.player2.name;
     document.getElementById("player2Avatar").value = playerProfiles.player2.avatar;
     document.getElementById("player2Color").value = playerProfiles.player2.color;
+    document.getElementById("player2Finish").value = playerProfiles.player2.finish || "classic";
     document.getElementById("profileStatus").textContent = "Your saved profiles were loaded.";
   } catch (error) {
     console.warn("Could not load saved player profiles:", error);
@@ -905,9 +916,11 @@ function applyPlayerProfiles() {
   playerProfiles.player1.name = document.getElementById("player1Name").value.trim() || "Player 1";
   playerProfiles.player1.avatar = document.getElementById("player1Avatar").value;
   playerProfiles.player1.color = document.getElementById("player1Color").value;
+  playerProfiles.player1.finish = document.getElementById("player1Finish").value;
   playerProfiles.player2.name = document.getElementById("player2Name").value.trim() || "Player 2";
   playerProfiles.player2.avatar = document.getElementById("player2Avatar").value;
   playerProfiles.player2.color = document.getElementById("player2Color").value;
+  playerProfiles.player2.finish = document.getElementById("player2Finish").value;
 
   try {
     localStorage.setItem("kanchaPlayerProfiles", JSON.stringify(playerProfiles));
@@ -1338,6 +1351,43 @@ function drawMarble(m) {
   ctx.strokeStyle = "rgba(255,255,255,.19)";
   ctx.lineWidth = 2;
   ctx.stroke();
+
+  // Extra cosmetic finish for the active player's shooter marble.
+  if (m === shooter) {
+    const finish = (turn === "player2" ? playerProfiles.player2.finish : playerProfiles.player1.finish) || "classic";
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.r * .78, 0, Math.PI * 2);
+    ctx.clip();
+    if (finish === "pearl") {
+      ctx.strokeStyle = "rgba(255,255,255,.58)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r * .52, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (finish === "neon") {
+      ctx.strokeStyle = "rgba(255,255,255,.9)";
+      ctx.shadowColor = m.color;
+      ctx.shadowBlur = 9;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r * .68, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (finish === "galaxy") {
+      ctx.fillStyle = "rgba(255,255,255,.88)";
+      [[-.3,-.25],[.28,-.1],[.05,.34]].forEach(([sx,sy]) => {
+        ctx.beginPath();
+        ctx.arc(m.x + sx*m.r, m.y + sy*m.r, Math.max(1,m.r*.09), 0, Math.PI*2);
+        ctx.fill();
+      });
+      ctx.strokeStyle = "rgba(210,220,255,.7)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r*.62, -.8, 1.8);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   // Glass shine
   ctx.beginPath();
