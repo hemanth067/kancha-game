@@ -422,6 +422,17 @@ select:focus, input:focus {
 .level-bottom .hint { flex:1; }
 .level-panel select:disabled { opacity:.55; }
 @media(max-width:560px){.level-head,.level-bottom{align-items:flex-start;flex-direction:column}.level-reward{text-align:left}}
+.overlay.show .overlay-card { animation: result-pop .28s ease-out both; }
+.overlay.victory .overlay-card { animation: result-pop .28s ease-out both, victory-glow 1.8s ease-in-out .28s 2; }
+.overlay.defeat .overlay-card { animation: result-pop .28s ease-out both, defeat-shake .38s ease-in-out .28s 1; }
+.overlay.victory h2 { color: #ffe18a; text-shadow: 0 0 18px rgba(241,197,107,.5); }
+.overlay.defeat h2 { color: #ffaaa0; }
+@keyframes result-pop { from { opacity:0; transform:translateY(12px) scale(.94); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes victory-glow { 50% { filter:drop-shadow(0 0 12px rgba(255,215,100,.7)); } }
+@keyframes defeat-shake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .overlay.show .overlay-card, .overlay.victory .overlay-card, .overlay.defeat .overlay-card { animation:none; }
+}
 </style>
 </head>
 
@@ -553,6 +564,7 @@ select:focus, input:focus {
           <h2 id="endTitle">Game over!</h2>
           <p id="endText">Start a new game to play again.</p>
           <button class="btn btn-primary" id="nextLevelButton" style="display:none;margin:0 0 10px;" onclick="goToNextLevel()">➡️ Next level</button>
+          <button class="btn btn-secondary" id="soundToggleButton" type="button" onclick="toggleGameSound()" style="display:block;margin:12px auto 0;">🔊 Sound: On</button>
           <button class="btn btn-primary" id="replayLevelButton" onclick="newGame()">
             🔁 Replay Level
           </button>
@@ -1811,7 +1823,14 @@ function applyOnlineState(state) {
     document.getElementById("endText").textContent =
       `Final score: ${firstName} ${playerScore} — ${secondName} ${computerScore}`;
 
-    document.getElementById("overlay").classList.add("show");
+    const resultOverlay = document.getElementById("overlay");
+  resultOverlay.classList.remove("victory", "defeat");
+  if (levelCleared) resultOverlay.classList.add("victory");
+  else if (winner !== "Nobody") resultOverlay.classList.add("defeat");
+  resultOverlay.classList.add("show");
+  const soundButton = document.getElementById("soundToggleButton");
+  if (soundButton) soundButton.textContent = gameSoundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+  playResultSound(levelCleared);
 
   } else {
     document.getElementById("overlay").classList.remove("show");
@@ -1827,6 +1846,40 @@ function finishGame() {
   if (gameMode === "computer") {
     finishBackendGame().catch(console.error);
   }
+
+let gameSoundEnabled = true;
+try { gameSoundEnabled = localStorage.getItem("kanchaGameSound") !== "off"; } catch (_) {}
+
+function toggleGameSound() {
+  gameSoundEnabled = !gameSoundEnabled;
+  try { localStorage.setItem("kanchaGameSound", gameSoundEnabled ? "on" : "off"); } catch (_) {}
+  const button = document.getElementById("soundToggleButton");
+  if (button) button.textContent = gameSoundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+}
+
+function playResultSound(won) {
+  if (!gameSoundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = won ? [523.25, 659.25, 783.99] : [392, 329.63, 261.63];
+    notes.forEach((frequency, index) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency + (currentLevel % 5) * (won ? 7 : -5);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + index * 0.13);
+      gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + index * 0.13 + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + index * 0.13 + 0.19);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(ctx.currentTime + index * 0.13);
+      oscillator.stop(ctx.currentTime + index * 0.13 + 0.2);
+    });
+    window.setTimeout(() => ctx.close().catch(() => {}), 800);
+  } catch (_) {}
+}
 
   gameOver = true;
 
