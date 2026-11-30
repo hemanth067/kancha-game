@@ -1316,85 +1316,95 @@ function updatePower(value) {
 }
 
 
-function drawMarble(m) {
-  if (!m.active) return;
+// Cache each marble's artwork once; moving marbles reuse the same small sprite.
+const marbleSpriteCache = new Map();
 
-  // Soft shadow
-  ctx.beginPath();
-  ctx.ellipse(
-    m.x + 4, m.y + 7,
-    m.r, m.r * .72,
-    0, 0, Math.PI * 2
+function getMarbleSprite(m, finish) {
+  const radius = Math.max(1, Math.ceil(m.r));
+  const color = m.color || "#398de7";
+  const key = radius + "|" + color + "|" + finish;
+  let sprite = marbleSpriteCache.get(key);
+  if (sprite) return sprite;
+
+  const pad = 7;
+  const size = radius * 2 + pad * 2;
+  sprite = document.createElement("canvas");
+  sprite.width = size;
+  sprite.height = size;
+  const g = sprite.getContext("2d");
+  const x = size / 2;
+  const y = size / 2;
+
+  // Shadow and glass body are rasterized only once for this appearance.
+  g.beginPath();
+  g.ellipse(x + 4, y + 7, radius, radius * .72, 0, 0, Math.PI * 2);
+  g.fillStyle = "rgba(46,32,20,.25)";
+  g.fill();
+
+  const gradient = g.createRadialGradient(
+    x - radius * .35, y - radius * .4, 2,
+    x, y, radius * 1.2
   );
-  ctx.fillStyle = "rgba(46,32,20,.25)";
-  ctx.fill();
-
-  // Marble body
-  const gradient = ctx.createRadialGradient(
-    m.x - m.r * .35, m.y - m.r * .4, 2,
-    m.x, m.y, m.r * 1.2
-  );
-
   gradient.addColorStop(0, "#ffffff");
-  gradient.addColorStop(.16, m.color);
-  gradient.addColorStop(.7, m.color);
+  gradient.addColorStop(.16, color);
+  gradient.addColorStop(.7, color);
   gradient.addColorStop(1, "#26332d");
+  g.beginPath();
+  g.arc(x, y, radius, 0, Math.PI * 2);
+  g.fillStyle = gradient;
+  g.fill();
 
-  ctx.beginPath();
-  ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-  ctx.fillStyle = gradient;
-  ctx.fill();
+  g.beginPath();
+  g.arc(x - radius * .22, y - radius * .2, radius * .62, Math.PI * 1.08, Math.PI * 1.82);
+  g.strokeStyle = "rgba(255,255,255,.19)";
+  g.lineWidth = 2;
+  g.stroke();
 
-  // Subtle inner glass reflection for a polished marble look.
-  ctx.beginPath();
-  ctx.arc(m.x - m.r * .22, m.y - m.r * .2, m.r * .62, Math.PI * 1.08, Math.PI * 1.82);
-  ctx.strokeStyle = "rgba(255,255,255,.19)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Lightweight shooter-marble finishes: simple strokes only (no blur, clip, or per-frame arrays).
-  if (m === shooter) {
-    const finish = (turn === "player2" ? playerProfiles.player2.finish : playerProfiles.player1.finish) || "classic";
-    if (finish === "pearl") {
-      ctx.strokeStyle = "rgba(255,255,255,.52)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r * .58, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (finish === "neon") {
-      ctx.strokeStyle = "rgba(255,255,255,.82)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r * .68, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (finish === "galaxy") {
-      ctx.fillStyle = "rgba(255,255,255,.86)";
-      ctx.beginPath(); ctx.arc(m.x - m.r*.3, m.y - m.r*.22, Math.max(1,m.r*.08), 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(m.x + m.r*.28, m.y - m.r*.08, Math.max(1,m.r*.08), 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(m.x + m.r*.04, m.y + m.r*.32, Math.max(1,m.r*.08), 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = "rgba(220,230,255,.62)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r*.62, -.8, 1.8);
-      ctx.stroke();
-    }
+  if (finish === "pearl") {
+    g.strokeStyle = "rgba(255,255,255,.52)";
+    g.lineWidth = 1.5;
+    g.beginPath(); g.arc(x, y, radius * .58, 0, Math.PI * 2); g.stroke();
+  } else if (finish === "neon") {
+    g.strokeStyle = "rgba(255,255,255,.82)";
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(x, y, radius * .68, 0, Math.PI * 2); g.stroke();
+  } else if (finish === "galaxy") {
+    g.fillStyle = "rgba(255,255,255,.86)";
+    g.beginPath(); g.arc(x-radius*.3, y-radius*.22, Math.max(1,radius*.08), 0, Math.PI*2); g.fill();
+    g.beginPath(); g.arc(x+radius*.28, y-radius*.08, Math.max(1,radius*.08), 0, Math.PI*2); g.fill();
+    g.beginPath(); g.arc(x+radius*.04, y+radius*.32, Math.max(1,radius*.08), 0, Math.PI*2); g.fill();
+    g.strokeStyle = "rgba(220,230,255,.62)";
+    g.lineWidth = 1;
+    g.beginPath(); g.arc(x, y, radius*.62, -.8, 1.8); g.stroke();
   }
 
-  // Glass shine
-  ctx.beginPath();
-  ctx.ellipse(
-    m.x - 5, m.y - 7,
-    m.r * .27, m.r * .15,
-    -.6, 0, Math.PI * 2
-  );
-  ctx.fillStyle = "rgba(255,255,255,.8)";
-  ctx.fill();
+  g.beginPath();
+  g.ellipse(x - 5, y - 7, radius * .27, radius * .15, -.6, 0, Math.PI * 2);
+  g.fillStyle = "rgba(255,255,255,.8)";
+  g.fill();
 
-  ctx.beginPath();
-  ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255,255,255,.25)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  g.beginPath();
+  g.arc(x, y, radius, 0, Math.PI * 2);
+  g.strokeStyle = "rgba(255,255,255,.25)";
+  g.lineWidth = 1.5;
+  g.stroke();
+
+  // Keep the cache bounded in case players change many colours.
+  if (marbleSpriteCache.size > 48) marbleSpriteCache.clear();
+  marbleSpriteCache.set(key, sprite);
+  return sprite;
+}
+
+function drawMarble(m) {
+  if (!m.active) return;
+  let finish = "classic";
+  if (m === shooter) {
+    finish = (turn === "player2" ? playerProfiles.player2.finish : playerProfiles.player1.finish) || "classic";
+  }
+  const sprite = getMarbleSprite(m, finish);
+  const radius = Math.max(1, Math.ceil(m.r));
+  const pad = 7;
+  ctx.drawImage(sprite, m.x - radius - pad, m.y - radius - pad);
 }
 
 let arenaBackground = null;
