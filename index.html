@@ -1853,6 +1853,19 @@ let marbleAudioContext = null;
 let lastMarbleHitSoundAt = 0;
 try { gameSoundEnabled = localStorage.getItem("kanchaGameSound") !== "off"; } catch (_) {}
 
+function unlockMarbleAudio() {
+  if (!gameSoundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!marbleAudioContext) marbleAudioContext = new AudioCtx();
+    if (marbleAudioContext.state === "suspended") marbleAudioContext.resume().catch(() => {});
+  } catch (_) {}
+}
+
+// Unlock audio on the player's first touch/click so mobile browsers allow hit sounds.
+document.addEventListener("pointerdown", unlockMarbleAudio, { once: true, passive: true });
+
 function playMarbleHitSound(impactSpeed) {
   if (!gameSoundEnabled || impactSpeed < 0.8) return;
   const now = performance.now();
@@ -1864,20 +1877,30 @@ function playMarbleHitSound(impactSpeed) {
     if (!marbleAudioContext) marbleAudioContext = new AudioCtx();
     const ctx = marbleAudioContext;
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    const strength = Math.min(1, impactSpeed / 12);
+
+    // Scale the clink by collision strength: gentle taps stay quiet, hard hits ring louder.
+    const strength = Math.max(0, Math.min(1, (impactSpeed - 0.8) / 10));
     const start = ctx.currentTime;
-    const oscillator = ctx.createOscillator();
-    const gain = ctx.createGain();
-    oscillator.type = "triangle";
-    oscillator.frequency.setValueAtTime(900 + strength * 650, start);
-    oscillator.frequency.exponentialRampToValueAtTime(420 + strength * 160, start + 0.055);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.035 + strength * 0.07, start + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.075);
-    oscillator.connect(gain);
-    gain.connect(ctx.destination);
-    oscillator.start(start);
-    oscillator.stop(start + 0.08);
+    const volume = 0.018 + strength * 0.095;
+    const fundamental = 720 + strength * 620;
+
+    const makeTone = (frequency, type, level, decay) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(180, frequency * 0.58), start + decay);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(level, start + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + decay + 0.01);
+    };
+
+    makeTone(fundamental, "triangle", volume, 0.065);
+    makeTone(fundamental * 2.15, "sine", volume * 0.22, 0.045);
   } catch (_) {}
 }
 
@@ -1886,6 +1909,7 @@ function toggleGameSound() {
   try { localStorage.setItem("kanchaGameSound", gameSoundEnabled ? "on" : "off"); } catch (_) {}
   const button = document.getElementById("soundToggleButton");
   if (button) button.textContent = gameSoundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+  if (gameSoundEnabled) unlockMarbleAudio();
 }
 
 function playResultSound(won) {
