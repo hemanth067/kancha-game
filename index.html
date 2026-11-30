@@ -733,7 +733,7 @@ footer { color:#805f42;font-family:Georgia,serif;letter-spacing:.5px; }
       <h3>Player 2</h3>
       <div class="profile-fields">
         <div><label for="player2Name">Player name</label><input id="player2Name" maxlength="20" value="Player 2"></div>
-        <div><label for="player2Avatar">Character</label><select id="player2Avatar"><option value="🟠">🟠 Rookie</option><option value="😺">😺 Cat Pro</option><option value="🤖">🤖 Robot</option><option value="🐻">🐻 Bear (Lv. 2)</option><option value="🐼">🐼 Panda (Lv. 4)</option><option value="🐰">🐰 Bunny (Lv. 5)</option><option value="🐲">🐲 Dragon (Lv. 8)</option><option value="🦁">🦁 Lion (Lv. 10)</option><option value="🏆">🏆 Trophy (Lv. 15)</option><option value="🎯">🎯 Sharpshooter (Lv. 6)</option></select></div>
+        <div><label for="player2Avatar">Character</label><select id="player2Avatar" onchange="selectKishoreCharacter()"><option value="🟠">🟠 Rookie</option><option value="👦">👦 Kishore (Special)</option><option value="😺">😺 Cat Pro</option><option value="🤖">🤖 Robot</option><option value="🐻">🐻 Bear (Lv. 2)</option><option value="🐼">🐼 Panda (Lv. 4)</option><option value="🐰">🐰 Bunny (Lv. 5)</option><option value="🐲">🐲 Dragon (Lv. 8)</option><option value="🦁">🦁 Lion (Lv. 10)</option><option value="🏆">🏆 Trophy (Lv. 15)</option><option value="🎯">🎯 Sharpshooter (Lv. 6)</option></select></div>
         <div style="grid-column:1/-1"><label for="player2Color">Marble base colour</label><input id="player2Color" type="color" value="#e64b55"></div>
         <div style="grid-column:1/-1"><label for="player2Finish">Marble design</label><select id="player2Finish"><option value="classic">🔴 Classic glass</option><option value="pearl">✨ Pearl (Lv. 2)</option><option value="neon">💡 Neon (Lv. 4)</option><option value="galaxy">🌌 Galaxy (Lv. 7)</option></select></div>
       </div>
@@ -1175,6 +1175,16 @@ function loadPlayerProfiles() {
   }
 }
 
+
+function selectKishoreCharacter() {
+  const avatar = document.getElementById("player2Avatar");
+  if (avatar && avatar.value === "👦") {
+    document.getElementById("player2Name").value = "Kishore";
+    document.getElementById("player2Color").value = "#d98b3d";
+    document.getElementById("profileStatus").textContent = "Kishore character selected. Save profiles to keep it.";
+  }
+}
+
 function applyPlayerProfiles() {
   playerProfiles.player1.name = document.getElementById("player1Name").value.trim() || "Player 1";
   playerProfiles.player1.avatar = document.getElementById("player1Avatar").value;
@@ -1194,10 +1204,10 @@ function applyPlayerProfiles() {
 
   document.getElementById("playerOneLabel").textContent = playerProfiles.player1.name;
   document.getElementById("playerTwoLabel").textContent =
-    gameMode === "computer" ? "Computer" : playerProfiles.player2.name;
+    playerProfiles.player2.name;
   document.getElementById("playerOneAvatarDisplay").textContent = playerProfiles.player1.avatar;
   document.getElementById("playerTwoAvatarDisplay").textContent =
-    gameMode === "computer" ? "🤖" : playerProfiles.player2.avatar;
+    playerProfiles.player2.avatar;
 
   updateUI();
   draw();
@@ -1221,7 +1231,7 @@ function changeGameMode() {
       "You play against the computer. You shoot first.";
 
     document.getElementById("playerOneLabel").textContent = "You";
-    document.getElementById("playerTwoLabel").textContent = "Computer";
+    document.getElementById("playerTwoLabel").textContent = playerProfiles.player2.name;
 
   } else if (gameMode === "local") {
     help.textContent =
@@ -1541,8 +1551,8 @@ function updateUI() {
     turn === "player1"
       ? (gameMode === "computer" ? "You" : "Player 1")
       : turn === "player2"
-        ? "Player 2"
-        : "Computer";
+        ? playerProfiles.player2.name
+        : playerProfiles.player2.name;
 
   document.getElementById("turnBadge").textContent =
     `${turnName}'s turn`;
@@ -1563,8 +1573,8 @@ function updateUI() {
   document.getElementById("playerOneLabel").textContent =
     gameMode === "computer" ? playerProfiles.player1.name : playerProfiles.player1.name;
   if (gameMode === "computer") {
-    document.getElementById("playerTwoLabel").textContent = "Computer";
-    document.getElementById("playerTwoAvatarDisplay").textContent = "🤖";
+    document.getElementById("playerTwoLabel").textContent = playerProfiles.player2.name;
+    document.getElementById("playerTwoAvatarDisplay").textContent = playerProfiles.player2.avatar;
   } else if (gameMode === "local") {
     document.getElementById("playerTwoLabel").textContent = playerProfiles.player2.name;
     document.getElementById("playerTwoAvatarDisplay").textContent = playerProfiles.player2.avatar;
