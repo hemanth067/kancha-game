@@ -500,6 +500,199 @@ footer { color:#c3ad8d; }
   .layout { grid-template-columns:1fr; }
 }
 
+
+/* POLAI — Pallanguzhi-inspired visual language, while keeping marble gameplay */
+:root {
+  --bg:#e8d8b8;
+  --panel:#f7edda;
+  --text:#39261b;
+  --muted:#806b55;
+  --gold:#e6a43d;
+  --green:#496b42;
+}
+html { background:#c98b35; }
+body {
+  position:relative;
+  color:#38251a;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255,250,229,.85), transparent 65%),
+    linear-gradient(135deg,#d9bd8d,#f0e3c7 48%,#d8bd8f);
+  font-family:Georgia,"Noto Serif Tamil","Times New Roman",serif;
+  padding:14px;
+}
+body::before {
+  content:"";
+  position:fixed;
+  inset:7px;
+  z-index:5;
+  pointer-events:none;
+  border:3px solid #4d2818;
+  border-radius:30px;
+  background:
+    radial-gradient(circle at 12px 12px,#4d2818 0 4px,transparent 4.8px) top left/54px 24px repeat-x,
+    radial-gradient(circle at 12px 12px,#4d2818 0 4px,transparent 4.8px) bottom left/54px 24px repeat-x;
+  box-shadow:inset 0 0 0 5px rgba(255,245,218,.55),0 0 0 5px #d99b3d;
+}
+.app {
+  position:relative;
+  isolation:isolate;
+  max-width:1500px;
+  padding:30px 34px 22px;
+}
+.app::before,.app::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:185px;
+  width:150px;
+  height:380px;
+  opacity:.82;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 24px 105px at 30% 24%,#47784a 0 65%,#315c37 68%,transparent 73%) 0 0/100% 100% no-repeat,
+    radial-gradient(ellipse 23px 112px at 72% 42%,#5e8c50 0 65%,#315c37 68%,transparent 73%) 0 0/100% 100% no-repeat,
+    radial-gradient(ellipse 19px 90px at 42% 68%,#729a58 0 65%,#315c37 68%,transparent 73%) 0 0/100% 100% no-repeat;
+  filter:drop-shadow(2px 5px 3px rgba(45,54,27,.18));
+}
+.app::before { left:-22px; transform:rotate(-12deg); }
+.app::after { right:-22px; transform:scaleX(-1) rotate(-12deg); }
+header {
+  position:relative;
+  justify-content:center;
+  margin:12px auto 26px;
+  min-height:150px;
+}
+.brand {
+  flex-direction:column;
+  gap:5px;
+  text-align:center;
+  padding:20px 48px 18px;
+  min-width:min(620px,75%);
+  color:#fff0d4;
+  background:linear-gradient(145deg,#b94c2e,#96391f);
+  border:2px solid #6d2c1d;
+  border-radius:28px 28px 18px 18px;
+  outline:1px dashed rgba(255,232,190,.65);
+  outline-offset:-11px;
+  box-shadow:0 7px 0 #4d281b,0 13px 25px rgba(70,39,20,.2);
+}
+.brand .logo {
+  width:40px;height:40px;
+  border-radius:50%;
+  border:2px solid #f6d79d;
+  background:radial-gradient(circle at 32% 28%,#fff,#4f9fc0 30%,#155278 70%);
+  color:transparent;
+  font-size:0;
+  box-shadow:0 2px 6px #4a241b;
+}
+.brand h1 {
+  color:#fff0d5;
+  font-family:Georgia,"Noto Serif Tamil",serif;
+  font-size:clamp(38px,5vw,62px);
+  line-height:1;
+  letter-spacing:0;
+  text-shadow:0 2px 0 rgba(71,30,16,.3);
+}
+.brand p { color:#f5d9b5;font-size:13px;letter-spacing:2px;text-transform:uppercase; }
+.status {
+  position:absolute;right:4px;top:0;
+  color:#45643c;
+  font-family:system-ui,sans-serif;
+}
+.experience-layout {
+  grid-template-columns:minmax(310px,.82fr) minmax(0,1.5fr);
+  gap:22px;
+}
+.setup-rail {
+  padding:20px;
+  border:2px solid #6d3a25;
+  border-radius:18px;
+  color:#39261b;
+  background:rgba(249,240,220,.94);
+  box-shadow:0 5px 0 rgba(77,40,24,.18),inset 0 0 0 5px rgba(255,255,255,.38);
+}
+.setup-rail .game-panel,.setup-rail .side-panel {
+  background:transparent;
+  border:0;
+  border-bottom:1px dashed #c3a77e;
+  border-radius:0;
+  color:#39261b;
+  box-shadow:none;
+}
+.setup-rail .game-top h2,.setup-rail h2,.setup-rail h3,.setup-rail .section-title {
+  color:#8f3e27;
+  font-family:Georgia,"Noto Serif Tamil",serif;
+}
+.setup-rail .hint,.setup-rail label,.setup-rail .rules,.setup-rail p { color:#79634d; }
+.setup-rail .pill {
+  color:#fff0d8;background:#a64a2c;border:0;border-radius:4px;
+}
+.setup-rail .profile-card {
+  background:#f3e5c9;
+  border:1px solid #c9a77c;
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 #fff8;
+}
+.setup-rail .profile-card h3 { color:#934128; }
+.setup-rail .profile-fields input,.setup-rail .profile-fields select,
+.setup-rail .online-profile input,.setup-rail select,.setup-rail #roomCode {
+  color:#3b291e !important;background:#fff9ed !important;
+  border:1px solid #bda17a !important;border-radius:6px !important;
+}
+.setup-rail .btn-primary {
+  color:#fff3dc;background:linear-gradient(#b95331,#91391f);
+  border-radius:7px;box-shadow:0 3px 0 #6c2d1c;
+}
+.setup-rail .btn-secondary { color:#fff5e1;background:#526b43;border-radius:7px; }
+.setup-rail .turn-message { color:#405a35;background:#e2e9d2;border:1px solid #b8c79f; }
+.setup-rail .divider { background:#d5bd98; }
+.layout {
+  min-width:0;
+  grid-template-columns:minmax(0,1fr) 220px;
+  gap:14px;
+}
+.layout > .game-panel,.layout > .side-panel {
+  color:#f7ead2;
+  background:linear-gradient(145deg,#7b482c,#4c2d20);
+  border:2px solid #3f261c;
+  border-radius:14px;
+  box-shadow:0 6px 0 rgba(71,39,23,.22);
+}
+.layout > .game-panel { padding:14px; }
+.layout .game-top h2 { color:#fff0d6;font-family:Georgia,serif; }
+.layout .pill { color:#fff0d6;background:#9a5432;border:1px solid #c18b58; }
+.board-wrap {
+  border:6px solid #c18a4d;
+  border-radius:8px;
+  background:#a96e42;
+  box-shadow:inset 0 0 0 2px #f3d9a6,0 4px 12px #2b170e88;
+}
+.layout .side-panel { background:linear-gradient(145deg,#6d432b,#43291d); }
+.layout .side-panel .score-title,.layout .side-panel .rules,.layout .side-panel .power-head { color:#e1c6a1; }
+.layout .side-panel .divider { background:#9a704b; }
+.layout .side-panel .avatar { background:#98623b;border:1px solid #d0a16a; }
+.layout .side-panel .turn-message { color:#f4efd9;background:#4b633c;border:1px solid #82966a; }
+.power-track { background:#2e1c14; }
+.power-fill { background:linear-gradient(90deg,#8da85a,#e7ad47); }
+footer { color:#805f42;font-family:Georgia,serif;letter-spacing:.5px; }
+@media(max-width:1000px) {
+  .app::before,.app::after { opacity:.25;width:90px; }
+  .experience-layout { grid-template-columns:1fr; }
+  .setup-rail { order:2; }
+  .layout { order:1; }
+}
+@media(max-width:700px) {
+  body { padding:8px; }
+  body::before { inset:4px;border-radius:18px; }
+  .app { padding:18px 14px; }
+  header { min-height:120px; }
+  .brand { min-width:90%;padding:18px 22px; }
+  .brand h1 { font-size:42px; }
+  .status { top:-12px;right:0;font-size:10px; }
+  .app::before,.app::after { display:none; }
+  .layout { grid-template-columns:1fr; }
+}
+
 </style>
 </head>
 
