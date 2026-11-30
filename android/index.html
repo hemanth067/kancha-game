@@ -424,6 +424,39 @@ select:focus, input:focus {
 .level-bottom .hint { flex:1; }
 .level-panel select:disabled { opacity:.55; }
 @media(max-width:560px){.level-head,.level-bottom{align-items:flex-start;flex-direction:column}.level-reward{text-align:left}}
+/* Polai arena and responsive layout refinement */
+.app { max-width:1640px; width:100%; padding:20px 24px 18px; }
+.experience-layout {
+  grid-template-columns:minmax(300px,.72fr) minmax(0,1.65fr);
+  gap:20px;
+}
+.layout { grid-template-columns:minmax(0,1fr) 205px; gap:12px; }
+.layout > .game-panel { padding:16px; }
+.board-wrap {
+  width:100%;
+  max-width:720px;
+  margin:0 auto;
+  aspect-ratio:1;
+  border:6px solid #9b653d;
+  background:#a9683f;
+  box-shadow:inset 0 0 0 2px #e7c99d,0 8px 22px rgba(54,31,17,.32);
+}
+canvas { image-rendering:auto; }
+.layout > .side-panel { padding:14px; }
+@media(max-width:1120px) {
+  .experience-layout { grid-template-columns:1fr; }
+  .layout { grid-template-columns:minmax(0,1fr) 205px; }
+  .setup-rail { order:2; }
+  .layout { order:1; }
+}
+@media(max-width:700px) {
+  .app { padding:12px 8px; }
+  .layout { grid-template-columns:1fr; }
+  .board-wrap { max-width:min(100%,600px); }
+  .layout > .side-panel { display:grid; grid-template-columns:1fr 1fr; }
+}
+
+
 </style>
 </head>
 
@@ -1339,54 +1372,101 @@ function drawMarble(m) {
 let arenaBackground = null;
 
 function buildArenaBackground() {
+  // Build the arena once and cache it. Texture detail is never recalculated per frame.
   const bg = document.createElement("canvas");
   bg.width = SIZE;
   bg.height = SIZE;
   const g = bg.getContext("2d");
+  const palette = LEVELS[currentLevel - 1].colors;
 
-  const palette=LEVELS[currentLevel-1].colors;
-  const sand = g.createLinearGradient(0, 0, SIZE, SIZE);
-  sand.addColorStop(0, palette[0]);
-  sand.addColorStop(.52, palette[1]);
-  sand.addColorStop(1, palette[2]);
-  g.fillStyle = sand;
+  const soil = g.createLinearGradient(0, 0, SIZE, SIZE);
+  soil.addColorStop(0, "#b97849");
+  soil.addColorStop(.48, "#a9683f");
+  soil.addColorStop(1, "#875333");
+  g.fillStyle = soil;
   g.fillRect(0, 0, SIZE, SIZE);
 
-  const glow = g.createRadialGradient(235, 190, 20, 360, 360, 560);
-  glow.addColorStop(0, "rgba(255,239,200,.16)");
-  glow.addColorStop(1, "rgba(75,48,25,.13)");
-  g.fillStyle = glow;
+  const warmLight = g.createRadialGradient(205, 155, 12, 340, 340, 590);
+  warmLight.addColorStop(0, "rgba(255,218,164,.25)");
+  warmLight.addColorStop(.62, "rgba(216,157,103,.08)");
+  warmLight.addColorStop(1, "rgba(48,27,16,.24)");
+  g.fillStyle = warmLight;
   g.fillRect(0, 0, SIZE, SIZE);
 
-  for (let i = 0; i < 140; i++) {
-    const x = (i * 97) % SIZE;
-    const y = (i * 173) % SIZE;
-    g.fillStyle = i % 2 ? "#b88f5e" : "#d5b17c";
-    g.fillRect(x, y, 2, 2);
+  // Fine soil grains and tiny specks: deterministic and inexpensive.
+  for (let i = 0; i < 520; i++) {
+    const x = (i * 137.5 + (i % 11) * 17) % SIZE;
+    const y = (i * 83.7 + (i % 7) * 29) % SIZE;
+    const r = i % 9 === 0 ? 2.1 : (i % 3 === 0 ? 1.25 : .7);
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fillStyle = i % 4 === 0 ? "rgba(64,39,24,.28)" :
+      (i % 2 === 0 ? "rgba(245,203,151,.32)" : "rgba(91,55,31,.22)");
+    g.fill();
   }
 
+  // A few embedded pebbles around the play area add depth without animation.
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 193 + 47) % SIZE;
+    const y = (i * 127 + 31) % SIZE;
+    const rx = 2.5 + (i % 4) * 1.1;
+    const ry = rx * (.55 + (i % 3) * .12);
+    g.beginPath();
+    g.ellipse(x + 1.5, y + 2, rx, ry, (i % 5) * .3, 0, Math.PI * 2);
+    g.fillStyle = "rgba(48,31,20,.24)";
+    g.fill();
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, (i % 5) * .3, 0, Math.PI * 2);
+    g.fillStyle = i % 2 ? "#9b8062" : "#c5a17a";
+    g.fill();
+    g.strokeStyle = "rgba(255,230,194,.2)";
+    g.lineWidth = .8;
+    g.stroke();
+  }
+
+  // Soft ground variation inside the circle, not a separate flat board.
+  const playArea = g.createRadialGradient(center.x - 65, center.y - 80, 20,
+    center.x, center.y, circleRadius + 24);
+  playArea.addColorStop(0, "rgba(225,174,119,.14)");
+  playArea.addColorStop(.8, "rgba(190,130,82,.06)");
+  playArea.addColorStop(1, "rgba(65,39,23,.13)");
   g.beginPath();
-  g.arc(center.x, center.y + 5, circleRadius, 0, Math.PI * 2);
-  g.fillStyle = "rgba(63,43,24,.2)";
+  g.arc(center.x, center.y, circleRadius - 2, 0, Math.PI * 2);
+  g.fillStyle = playArea;
   g.fill();
+
+  // Hand-drawn chalk boundary with a soft dusty edge and broken chalk grain.
+  g.beginPath();
+  g.arc(center.x, center.y, circleRadius, 0, Math.PI * 2);
+  g.strokeStyle = "rgba(55,35,22,.24)";
+  g.lineWidth = 10;
+  g.stroke();
 
   g.beginPath();
   g.arc(center.x, center.y, circleRadius, 0, Math.PI * 2);
-  const arenaFill = g.createRadialGradient(center.x - 75, center.y - 95, 25, center.x, center.y, circleRadius + 20);
-  arenaFill.addColorStop(0, "#cda36d");
-  arenaFill.addColorStop(.72, "#bd925b");
-  arenaFill.addColorStop(1, "#a97d4d");
-  g.fillStyle = arenaFill;
-  g.fill();
-  g.strokeStyle = "#74502e";
-  g.lineWidth = 7;
+  g.strokeStyle = "rgba(255,244,218,.42)";
+  g.lineWidth = 8;
   g.stroke();
 
   g.beginPath();
-  g.arc(center.x, center.y, circleRadius - 8, 0, Math.PI * 2);
-  g.strokeStyle = "rgba(255,235,190,.45)";
-  g.lineWidth = 2;
+  g.arc(center.x, center.y, circleRadius, 0, Math.PI * 2);
+  g.strokeStyle = "#f6ead1";
+  g.lineWidth = 4.5;
   g.stroke();
+
+  // Irregular chalk flecks follow the circumference, drawn only once.
+  for (let i = 0; i < 150; i++) {
+    const angle = (i / 150) * Math.PI * 2;
+    const wobble = Math.sin(i * 2.37) * 1.8;
+    const rr = circleRadius + wobble;
+    const x = center.x + Math.cos(angle) * rr;
+    const y = center.y + Math.sin(angle) * rr;
+    g.beginPath();
+    g.arc(x, y, i % 4 === 0 ? 1.7 : .9, 0, Math.PI * 2);
+    g.fillStyle = "rgba(255,246,224,.62)";
+    g.fill();
+  }
+
   return bg;
 }
 
