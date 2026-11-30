@@ -647,8 +647,7 @@ select:focus, input:focus {
 </footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"
-  onerror="this.onerror=null;document.write('<scr'+'ipt src=&quot;https://unpkg.com/socket.io-client@4.8.1/dist/socket.io.min.js&quot;><\\/scr'+'ipt>');"></script>
+
 <script>
 
 let gameId = null;
@@ -668,43 +667,32 @@ let playerProfiles = {
 const onlineStatusElement = document.getElementById("onlineStatus");
 const onlinePlayersElement = document.getElementById("onlinePlayers");
 
-if (typeof io === "function") {
-  socket = io();
+let socketScriptLoading = false;
+let socketHandlersReady = false;
 
+function setupOnlineSocket() {
+  if (socket || typeof io !== "function") return !!socket;
+  socket = io({ autoConnect: false });
   socket.on("connect", () => {
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent =
-        "Connected to server. Create a room or join with a code.";
-    }
+    if (onlineStatusElement) onlineStatusElement.textContent =
+      "Connected to server. Create a room or join with a code.";
   });
-
   socket.on("connect_error", () => {
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent =
-        "Cannot connect to server. Check that app.py is running.";
-    }
+    if (onlineStatusElement) onlineStatusElement.textContent =
+      "Cannot connect to server. Check your internet connection and try again.";
   });
-
   socket.on("room_update", room => {
     if (!room) return;
-
     onlineRoomCode = room.room_code || onlineRoomCode;
-
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent =
-        `Room ${onlineRoomCode} — ${room.status || "waiting"}`;
-    }
-
+    if (onlineStatusElement) onlineStatusElement.textContent =
+      `Room ${onlineRoomCode} — ${room.status || "waiting"}`;
     updateOnlineRoomDisplay(room);
-
     const players = room.players || [];
-
     if (players[0]) {
       document.getElementById("playerOneLabel").textContent = players[0].name;
       document.getElementById("playerOneAvatarDisplay").textContent = players[0].avatar || "😀";
       playerProfiles.player1.color = players[0].color || playerProfiles.player1.color;
     }
-
     if (players[1]) {
       document.getElementById("playerTwoLabel").textContent = players[1].name;
       document.getElementById("playerTwoAvatarDisplay").textContent = players[1].avatar || "🟠";
@@ -712,26 +700,18 @@ if (typeof io === "function") {
     }
     updateUI();
   });
-
   socket.on("online_game_started", data => {
     onlinePlayerIndex = data.player_index;
     onlineIsHost = onlinePlayerIndex === 0;
     onlineGameStarted = true;
-
     newGame(true);
-
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent = onlineIsHost
-        ? "Both players connected. You are Player 1 (game host). Your turn first."
-        : "Both players connected. You are Player 2. Waiting for Player 1's game state.";
-    }
-
+    if (onlineStatusElement) onlineStatusElement.textContent = onlineIsHost
+      ? "Both players connected. You are Player 1 (game host). Your turn first."
+      : "Both players connected. You are Player 2. Waiting for Player 1's game state.";
     updateUI();
   });
-
   socket.on("online_shot", data => {
     if (!onlineIsHost || !data) return;
-
     shooter.vx = Number(data.vx) || 0;
     shooter.vy = Number(data.vy) || 0;
     moving = true;
@@ -739,34 +719,58 @@ if (typeof io === "function") {
     pointer = null;
     startGameLoop();
   });
-
   socket.on("online_state", data => {
     if (!data || onlineIsHost) return;
     applyOnlineState(data.state);
   });
-
   socket.on("online_game_restart", data => {
     newGame(true);
-
-    if (data && data.state) {
-      applyOnlineState(data.state);
-    }
+    if (data && data.state) applyOnlineState(data.state);
   });
-
   socket.on("online_opponent_left", () => {
     onlineGameStarted = false;
-
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent =
-        "Your opponent disconnected. Waiting for another player.";
-    }
+    if (onlineStatusElement) onlineStatusElement.textContent =
+      "Your opponent disconnected. Waiting for another player.";
   });
-
-} else if (onlineStatusElement) {
-  onlineStatusElement.textContent =
-    "Socket.IO library unavailable. Check your internet connection.";
+  socketHandlersReady = true;
+  socket.connect();
+  return true;
 }
 
+function ensureOnlineSocket() {
+  if (socket) {
+    if (!socket.connected && !socket.active) socket.connect();
+    return;
+  }
+  if (typeof io === "function") {
+    setupOnlineSocket();
+    return;
+  }
+  if (socketScriptLoading) return;
+  socketScriptLoading = true;
+  const loadFrom = (url, fallback) => {
+    const script = document.createElement("script");
+    script.src = url;
+    script.async = true;
+    script.onload = () => {
+      socketScriptLoading = false;
+      if (typeof io === "function") setupOnlineSocket();
+      else if (onlineStatusElement) onlineStatusElement.textContent =
+        "Online multiplayer library failed to load. Check your internet connection.";
+    };
+    script.onerror = () => {
+      script.remove();
+      if (fallback) loadFrom("https://unpkg.com/socket.io-client@4.8.1/dist/socket.io.min.js", false);
+      else {
+        socketScriptLoading = false;
+        if (onlineStatusElement) onlineStatusElement.textContent =
+          "Online multiplayer library failed to load. Check your internet connection.";
+      }
+    };
+    document.head.appendChild(script);
+  };
+  loadFrom("https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js", true);
+}
 
 function updateOnlineRoomDisplay(room) {
   if (!onlinePlayersElement || !room) return;
@@ -947,6 +951,9 @@ function changeGameMode() {
 
   document.getElementById("onlineControls").hidden =
     gameMode !== "online";
+
+  // Load multiplayer networking only when the player selects Online mode.
+  if (gameMode === "online") ensureOnlineSocket();
 
   const help = document.getElementById("modeHelp");
 
