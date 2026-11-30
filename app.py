@@ -96,7 +96,12 @@ def clean_state(state):
 
 @app.route("/")
 def home():
-    return send_from_directory(".", "index.html")
+    response = app.make_response(send_from_directory(".", "index.html"))
+    # Always fetch the current frontend after a deployment; avoid stale cached markup.
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
 
 
 # Android app / PWA entry points (kept separate from the main website).
