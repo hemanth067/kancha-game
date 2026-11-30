@@ -564,7 +564,7 @@ select:focus, input:focus {
     </div>
 
     <div class="board-wrap">
-      <canvas id="board" width="720" height="720"></canvas>
+      <canvas id="board" width="600" height="600"></canvas>
 
       <div class="overlay" id="overlay">
         <div class="overlay-card">
@@ -1135,6 +1135,8 @@ const canvas = document.getElementById("board");
 const ctx = canvas.getContext("2d");
 
 const SIZE = 720;
+// Render the 720-unit game world to a lighter 600px canvas for smoother play.
+ctx.scale(1.2, 1.2);
 const center = { x: 360, y: 360 };
 const circleRadius = 245;
 const marbleRadius = 17;
@@ -1669,10 +1671,12 @@ function physics(dt) {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
 
-      const dist = Math.hypot(dx, dy);
       const minDist = a.r + b.r;
+      const distSq = dx * dx + dy * dy;
 
-      if (dist > 0 && dist < minDist) {
+      // Most marble pairs are not touching; avoid square roots for those pairs.
+      if (distSq > 0 && distSq < minDist * minDist) {
+        const dist = Math.sqrt(distSq);
         const nx = dx / dist;
         const ny = dy / dist;
 
