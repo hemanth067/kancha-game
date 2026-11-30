@@ -1352,41 +1352,32 @@ function drawMarble(m) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Extra cosmetic finish for the active player's shooter marble.
+  // Lightweight shooter-marble finishes: simple strokes only (no blur, clip, or per-frame arrays).
   if (m === shooter) {
     const finish = (turn === "player2" ? playerProfiles.player2.finish : playerProfiles.player1.finish) || "classic";
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(m.x, m.y, m.r * .78, 0, Math.PI * 2);
-    ctx.clip();
     if (finish === "pearl") {
-      ctx.strokeStyle = "rgba(255,255,255,.58)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255,255,255,.52)";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r * .52, 0, Math.PI * 2);
+      ctx.arc(m.x, m.y, m.r * .58, 0, Math.PI * 2);
       ctx.stroke();
     } else if (finish === "neon") {
-      ctx.strokeStyle = "rgba(255,255,255,.9)";
-      ctx.shadowColor = m.color;
-      ctx.shadowBlur = 9;
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(255,255,255,.82)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r * .68, 0, Math.PI * 2);
       ctx.stroke();
     } else if (finish === "galaxy") {
-      ctx.fillStyle = "rgba(255,255,255,.88)";
-      [[-.3,-.25],[.28,-.1],[.05,.34]].forEach(([sx,sy]) => {
-        ctx.beginPath();
-        ctx.arc(m.x + sx*m.r, m.y + sy*m.r, Math.max(1,m.r*.09), 0, Math.PI*2);
-        ctx.fill();
-      });
-      ctx.strokeStyle = "rgba(210,220,255,.7)";
-      ctx.lineWidth = 1.5;
+      ctx.fillStyle = "rgba(255,255,255,.86)";
+      ctx.beginPath(); ctx.arc(m.x - m.r*.3, m.y - m.r*.22, Math.max(1,m.r*.08), 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(m.x + m.r*.28, m.y - m.r*.08, Math.max(1,m.r*.08), 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(m.x + m.r*.04, m.y + m.r*.32, Math.max(1,m.r*.08), 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "rgba(220,230,255,.62)";
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r*.62, -.8, 1.8);
       ctx.stroke();
     }
-    ctx.restore();
   }
 
   // Glass shine
