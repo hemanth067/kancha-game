@@ -553,8 +553,8 @@ select:focus, input:focus {
           <h2 id="endTitle">Game over!</h2>
           <p id="endText">Start a new game to play again.</p>
           <button class="btn btn-primary" id="nextLevelButton" style="display:none;margin:0 0 10px;" onclick="goToNextLevel()">➡️ Next level</button>
-          <button class="btn btn-primary" onclick="newGame()">
-            Play again
+          <button class="btn btn-primary" id="replayLevelButton" onclick="newGame()">
+            🔁 Replay Level
           </button>
         </div>
       </div>
@@ -1833,6 +1833,8 @@ function finishGame() {
   const levelReward = levelCleared ? completeCurrentLevel() : "";
   const nextButton=document.getElementById("nextLevelButton");
   if(nextButton)nextButton.style.display=levelCleared && currentLevel<20 ? "inline-flex" : "none";
+  const replayButton=document.getElementById("replayLevelButton");
+  if(replayButton)replayButton.textContent=levelCleared ? "↻ Play Level Again" : "🔁 Replay Level";
 
   const firstName =
     gameMode === "computer"
