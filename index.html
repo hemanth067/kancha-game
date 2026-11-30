@@ -694,8 +694,6 @@ footer { color:#805f42;font-family:Georgia,serif;letter-spacing:.5px; }
 }
 
 
-/* Keep the adventure progression system available internally, but remove its panel from the Polai frontend. */
-.level-panel { display: none !important; }
 
 </style>
 </head>
@@ -804,17 +802,7 @@ footer { color:#805f42;font-family:Georgia,serif;letter-spacing:.5px; }
   </p>
 </section>
 
-<section class="game-panel level-panel" style="margin-bottom:22px;">
-  <div class="game-top"><h2>🗺️ Adventure Levels</h2><span class="pill" id="levelProgressBadge">Level 1 / 20</span></div>
-  <div class="level-head">
-    <div><strong id="levelWorldName">🌿 Village World</strong><p class="hint" id="levelChallenge">Warm up your aim in the village arena.</p></div>
-    <div class="level-reward"><span id="levelStars">☆☆☆</span><small id="levelCoins">🪙 0 coins</small></div>
-  </div>
-  <label for="levelSelect" style="display:block;color:var(--muted);font-size:12px;margin:12px 0 6px;">Choose an unlocked level</label>
-  <select id="levelSelect" onchange="selectLevel(this.value)" style="width:100%;padding:11px;border-radius:10px;border:1px solid #52675b;background:#101a18;color:var(--text);font:inherit;">
-  </select>
-  <div class="level-bottom"><span id="levelStatus" class="hint">Complete a level to unlock the next one.</span><button class="btn btn-primary" type="button" onclick="startSelectedLevel()">▶ Start level</button></div>
-</section>
+
 </div>
 
 <main class="layout">
