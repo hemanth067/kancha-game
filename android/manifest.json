@@ -1,0 +1,19 @@
+{
+  "name": "Kancha - The Marble Game",
+  "short_name": "Kancha",
+  "description": "Play the classic marble game with friends or against the computer.",
+  "start_url": "/android/",
+  "scope": "/android/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1512",
+  "theme_color": "#0b1512",
+  "icons": [
+    {
+      "src": "/android/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
