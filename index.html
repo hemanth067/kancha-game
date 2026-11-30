@@ -2058,9 +2058,10 @@ function startGameLoop() {
 function loop(time) {
   lastTime = time;
 
-  // Run physics at a controlled 30 updates/second on low-powered devices.
-  if (moving && time - lastPhysicsTime >= 33) {
-    const dt = lastPhysicsTime ? Math.min(time - lastPhysicsTime, 50) : 33.33;
+  // Update physics at up to 60 steps/second. Cap long pauses so returning
+  // from a background tab cannot cause a sudden jump or a burst of work.
+  if (moving && time - lastPhysicsTime >= 16) {
+    const dt = lastPhysicsTime ? Math.min(time - lastPhysicsTime, 33.33) : 16.67;
     lastPhysicsTime = time;
     if (gameMode !== "online" || onlineIsHost) {
       physics(dt);
@@ -2068,19 +2069,16 @@ function loop(time) {
     }
   }
 
-  // Send online updates only while marbles are moving.
+  // Keep multiplayer traffic separate from the local animation frame rate.
   if (moving && gameMode === "online" && onlineIsHost &&
       onlineGameStarted && socket && time - onlineLastSync > 150) {
     onlineLastSync = time;
     socket.emit("online_state", { room_code: onlineRoomCode, state: getOnlineState() });
   }
 
-  if (moving && time - lastRenderTime >= 33) {
-    lastRenderTime = time;
-    draw();
-  }
-
+  // Draw on each available browser frame for smoother movement on 60Hz screens.
   if (moving) {
+    draw();
     requestAnimationFrame(loop);
   } else {
     gameLoopRunning = false;
