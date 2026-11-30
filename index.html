@@ -1829,12 +1829,6 @@ function finishGame() {
   }
 
   gameOver = true;
-  const levelCleared = targets.length>0 && targets.every(m=>!m.active);
-  const levelReward = levelCleared ? completeCurrentLevel() : "";
-  const nextButton=document.getElementById("nextLevelButton");
-  if(nextButton)nextButton.style.display=levelCleared && currentLevel<20 ? "inline-flex" : "none";
-  const replayButton=document.getElementById("replayLevelButton");
-  if(replayButton)replayButton.textContent=levelCleared ? "↻ Play Level Again" : "🔁 Replay Level";
 
   const firstName =
     gameMode === "computer"
@@ -1853,12 +1847,25 @@ function finishGame() {
         ? secondName
         : "Nobody";
 
+  // A level is cleared only when the player wins the match.
+  // If the opponent wins, keep the level locked and offer a replay.
+  const allTargetsCleared = targets.length > 0 && targets.every(m => !m.active);
+  const playerWon = playerScore > computerScore;
+  const levelCleared = allTargetsCleared && playerWon;
+  const levelReward = levelCleared ? completeCurrentLevel() : "";
+  const nextButton = document.getElementById("nextLevelButton");
+  if (nextButton) nextButton.style.display = levelCleared && currentLevel < 20 ? "inline-flex" : "none";
+  const replayButton = document.getElementById("replayLevelButton");
+  if (replayButton) replayButton.textContent = levelCleared ? "↻ Play Level Again" : "🔁 Replay Level";
+
   document.getElementById("endTitle").textContent =
     levelCleared
       ? "🎉 LEVEL " + currentLevel + " CLEARED!"
       : winner === "Nobody"
         ? "It's a tie!"
-        : `${winner} wins! 🎉`;
+        : gameMode === "computer" && winner === "Computer"
+          ? "💔 YOU LOST!"
+          : `${winner} wins! 🎉`;
 
   document.getElementById("endText").textContent =
     `Final score: ${firstName} ${playerScore} — ${secondName} ${computerScore}` +
