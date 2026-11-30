@@ -1,36 +1,36 @@
-# Kancha Android app build notes
+# Kancha installable web app and Android notes
 
-This folder is the Android/PWA entry point. The main website at / remains unchanged.
+## Free installable web app (PWA)
 
-## Hosted entry point
+No Google Play Developer account or registration fee is needed to install this version.
+
+1. Open Chrome on your Android phone.
+2. Visit https://kancha-game.onrender.com/android/
+3. Wait for the page to finish loading.
+4. Open Chrome's three-dot menu.
+5. Tap **Install app** or **Add to Home screen** (the wording depends on Chrome).
+6. Confirm. Kancha should appear on your home screen and open in its own app-style window.
+
+If Chrome does not show the install option:
+- Confirm the page is using HTTPS and has finished loading.
+- Refresh the page once.
+- Check that the Android app manifest and service worker load:
+  - https://kancha-game.onrender.com/android/manifest.json
+  - https://kancha-game.onrender.com/android/service-worker.js
+- Try again in Chrome on Android. Some browsers show different install options.
+
+## What works offline / online
+
+The service worker caches the Android app page shell after it has loaded successfully once. Game APIs and Socket.IO multiplayer traffic are intentionally not cached. Therefore online multiplayer and server-backed features need internet access. Test local two-player and computer play in airplane mode before relying on them offline; this initial cache is not a guarantee that every feature works offline.
+
+## Hosted app entry points
+
 - App page: https://kancha-game.onrender.com/android/
 - Web manifest: https://kancha-game.onrender.com/android/manifest.json
 - Service worker: https://kancha-game.onrender.com/android/service-worker.js
 
-The app uses the existing Flask APIs and Socket.IO endpoint on the same HTTPS origin. Online play therefore requires an internet connection. The service worker caches only the app shell; it deliberately does not cache game APIs or multiplayer traffic.
+## Optional future Android package
 
-## Generate the Android Trusted Web Activity project
-
-After the hosted Android entry point is live and verified:
-
-1. Install Node.js LTS and Android Studio on a Windows development computer.
-2. Open PowerShell.
-3. Install Bubblewrap:
-   `npm install -g @bubblewrap/cli`
-4. Initialize from the hosted manifest:
-   `bubblewrap init --manifest https://kancha-game.onrender.com/android/manifest.json`
-5. During setup, choose and confirm the final unique Android application ID/package name. Do not change it after publishing.
-6. Build:
-   `bubblewrap build`
-
-Use the generated signed Android App Bundle (.aab) for Play Console. Prefer Play App Signing when prompted. Keep the upload keystore and passwords private and backed up; never commit them to GitHub.
-
-## Required before release
-
-- Confirm the app page and manifest load over HTTPS after Render deploys.
-- Replace/confirm launcher artwork in PNG sizes suitable for Android (at least 512 x 512).
-- Complete Digital Asset Links verification by publishing the exact `.well-known/assetlinks.json` generated from the final package ID and signing certificate SHA-256 fingerprint at the domain root.
-- Test offline/local modes, computer mode, online rooms, restart, back navigation, screen sizes, and network loss on a real Android device.
-- Complete Play Console app content, privacy policy, data safety, store listing, target API, and testing requirements.
+If you later want a standalone APK or Play Store AAB, the same hosted PWA can be packaged as a Trusted Web Activity after domain verification. Google Play publishing still requires a Play Console developer account and its registration fee; installing this PWA does not.
 
 Do not upload signing keys, passwords, private credentials, or identity documents to this repository.
