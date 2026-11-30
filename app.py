@@ -99,6 +99,30 @@ def home():
     return send_from_directory(".", "index.html")
 
 
+# Android app / PWA entry points (kept separate from the main website).
+@app.get("/android/")
+def android_home():
+    return send_from_directory("android", "index.html")
+
+
+@app.get("/android/manifest.json")
+def android_manifest():
+    return send_from_directory("android", "manifest.json")
+
+
+@app.get("/android/service-worker.js")
+def android_service_worker():
+    response = app.make_response(send_from_directory("android", "service-worker.js"))
+    response.headers["Service-Worker-Allowed"] = "/android/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@app.get("/android/icon.svg")
+def android_icon():
+    return send_from_directory("android", "icon.svg")
+
+
 @app.post("/api/new-game")
 def new_game():
     game_id = str(uuid4())
