@@ -1,4 +1,4 @@
-const CACHE_NAME = "kancha-android-shell-v1";
+const CACHE_NAME = "polai-android-shell-v2";
 const SHELL = ["/android/", "/android/manifest.json", "/android/icon.svg"];
 
 self.addEventListener("install", (event) => {
