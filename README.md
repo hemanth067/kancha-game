@@ -1,6 +1,6 @@
-# Kancha Game
+# போளை (Polai) Game
 
-A browser-based Kancha (marbles) game built with HTML Canvas, JavaScript, Flask and Flask-SocketIO.
+A browser-based போளை (Polai) marble game built with HTML Canvas, JavaScript, Flask and Flask-SocketIO.
 
 ## Game modes
 
