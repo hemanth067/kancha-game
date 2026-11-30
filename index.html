@@ -369,7 +369,7 @@ body {
 .logo {
   border: 2px solid rgba(255,255,255,.35);
   box-shadow: 0 8px 24px rgba(241,197,107,.2), inset 0 1px 5px rgba(255,255,255,.55);
-  animation: kanchaLogoFloat 3s ease-in-out infinite;
+  animation: none;
 }
 @keyframes kanchaLogoFloat {
   0%, 100% { transform: translateY(0); }
@@ -378,7 +378,7 @@ body {
 .game-panel, .side-panel {
   background: linear-gradient(145deg, rgba(31,49,41,.98), rgba(19,32,26,.98));
   border-color: rgba(169,232,179,.18);
-  box-shadow: 0 14px 36px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035);
+  box-shadow: none;
 }
 .game-top h2 { letter-spacing: .2px; }
 .pill {
@@ -387,13 +387,13 @@ body {
 }
 .board-wrap {
   border: 3px solid rgba(255,224,164,.32);
-  box-shadow: 0 12px 28px rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.08);
+  box-shadow: none;
 }
 .btn {
   box-shadow: 0 5px 14px rgba(0,0,0,.18);
 }
-.btn-primary { box-shadow: 0 5px 18px rgba(241,197,107,.18); }
-.btn:hover { transform: translateY(-1px); }
+.btn-primary { box-shadow: none; }
+.btn:hover { filter: brightness(1.04); }
 .avatar {
   border: 1px solid rgba(255,255,255,.18);
   box-shadow: inset 0 1px 5px rgba(255,255,255,.12), 0 4px 10px rgba(0,0,0,.18);
@@ -1304,15 +1304,13 @@ function updateUI() {
 }
 
 
+let lastPowerPercent = -1;
 function updatePower(value) {
-  const percent =
-    Math.round(Math.min(value, 160) / 160 * 100);
-
-  document.getElementById("powerValue").textContent =
-    percent + "%";
-
-  document.getElementById("powerFill").style.width =
-    percent + "%";
+  const percent = Math.round(Math.min(value, 160) / 160 * 100);
+  if (percent === lastPowerPercent) return;
+  lastPowerPercent = percent;
+  document.getElementById("powerValue").textContent = percent + "%";
+  document.getElementById("powerFill").style.width = percent + "%";
 }
 
 
@@ -1527,11 +1525,16 @@ canvas.addEventListener("pointerdown", e => {
 
 
 // Move aiming pointer
+let aimRenderQueued = false;
 canvas.addEventListener("pointermove", e => {
   if (!dragging) return;
-
   pointer = getPointer(e);
-  draw();
+  if (aimRenderQueued) return;
+  aimRenderQueued = true;
+  requestAnimationFrame(() => {
+    aimRenderQueued = false;
+    if (dragging) draw();
+  });
 });
 
 
@@ -2037,44 +2040,35 @@ function playResultSound(won) {
 // Run animation frames only while marbles are moving.
 // This prevents an idle game from using CPU continuously.
 let lastRenderTime = 0;
+let lastPhysicsTime = 0;
 let gameLoopRunning = false;
 
 function startGameLoop() {
   if (gameLoopRunning) return;
   gameLoopRunning = true;
   lastTime = 0;
+  lastPhysicsTime = 0;
   requestAnimationFrame(loop);
 }
 
 function loop(time) {
-  const dt = lastTime
-    ? Math.min(time - lastTime, 33)
-    : 16.67;
-
   lastTime = time;
 
-  if (
-    moving &&
-    (gameMode !== "online" || onlineIsHost)
-  ) {
-    physics(dt);
-    checkTurn();
+  // Run physics at a controlled 30 updates/second on low-powered devices.
+  if (moving && time - lastPhysicsTime >= 33) {
+    const dt = lastPhysicsTime ? Math.min(time - lastPhysicsTime, 50) : 33.33;
+    lastPhysicsTime = time;
+    if (gameMode !== "online" || onlineIsHost) {
+      physics(dt);
+      checkTurn();
+    }
   }
 
-  // Send online updates only while the marbles are moving.
-  if (
-    moving &&
-    gameMode === "online" &&
-    onlineIsHost &&
-    onlineGameStarted &&
-    socket &&
-    time - onlineLastSync > 120
-  ) {
+  // Send online updates only while marbles are moving.
+  if (moving && gameMode === "online" && onlineIsHost &&
+      onlineGameStarted && socket && time - onlineLastSync > 150) {
     onlineLastSync = time;
-    socket.emit("online_state", {
-      room_code: onlineRoomCode,
-      state: getOnlineState()
-    });
+    socket.emit("online_state", { room_code: onlineRoomCode, state: getOnlineState() });
   }
 
   if (moving && time - lastRenderTime >= 33) {
@@ -2087,6 +2081,7 @@ function loop(time) {
   } else {
     gameLoopRunning = false;
     lastTime = 0;
+    lastPhysicsTime = 0;
     draw();
   }
 }
