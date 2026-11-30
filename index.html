@@ -1136,7 +1136,7 @@ const ctx = canvas.getContext("2d");
 
 const SIZE = 720;
 // Render the 720-unit game world to a lighter 600px canvas for smoother play.
-ctx.scale(1.2, 1.2);
+ctx.scale(canvas.width / SIZE, canvas.height / SIZE);
 const center = { x: 360, y: 360 };
 const circleRadius = 245;
 const marbleRadius = 17;
