@@ -15,5 +15,7 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "/android/",
+  "prefer_related_applications": false
 }
