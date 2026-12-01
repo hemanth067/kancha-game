@@ -1944,6 +1944,15 @@ canvas.addEventListener("pointerup", e => {
 });
 
 
+// If the browser interrupts a touch/pen gesture, clear aiming cleanly.
+canvas.addEventListener("pointercancel", () => {
+  if (!dragging) return;
+  dragging = false;
+  pointer = null;
+  updatePower(0);
+  draw();
+});
+
 // Marble movement and collision response
 function physics(dt) {
   const all = [...targets, shooter];
@@ -2408,15 +2417,17 @@ function startGameLoop() {
 
 function loop(time) {
   lastTime = time;
+  let physicsUpdated = false;
 
-  // Update physics at up to 60 steps/second. Cap long pauses so returning
-  // from a background tab cannot cause a sudden jump or a burst of work.
+  // Simulate and render at a maximum of about 60 updates per second.
+  // High-refresh displays no longer redraw the whole arena on every 90/120/144Hz frame.
   if (moving && time - lastPhysicsTime >= 16) {
     const dt = lastPhysicsTime ? Math.min(time - lastPhysicsTime, 33.33) : 16.67;
     lastPhysicsTime = time;
     if (gameMode !== "online" || onlineIsHost) {
       physics(dt);
       checkTurn();
+      physicsUpdated = true;
     }
   }
 
@@ -2427,9 +2438,8 @@ function loop(time) {
     socket.emit("online_state", { room_code: onlineRoomCode, state: getOnlineState() });
   }
 
-  // Draw on each available browser frame for smoother movement on 60Hz screens.
   if (moving) {
-    draw();
+    if (physicsUpdated) draw();
     requestAnimationFrame(loop);
   } else {
     gameLoopRunning = false;
