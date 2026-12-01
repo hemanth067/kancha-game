@@ -77,20 +77,29 @@ def clean_state(state):
     turn = state.get("turn")
     if turn not in ("player1", "player2"):
         return None
-    try:
-        level_id = max(1, min(20, int(state.get("levelId", 1))))
-    except (TypeError, ValueError):
-        level_id = 1
+    def safe_int(value, default=0, minimum=0, maximum=TOTAL_MARBLES):
+        try:
+            # Reject booleans, non-finite values, and malformed client input.
+            if isinstance(value, bool):
+                return default
+            number = float(value)
+            if not number.is_integer():
+                return default
+            return max(minimum, min(int(number), maximum))
+        except (TypeError, ValueError, OverflowError):
+            return default
+
+    level_id = safe_int(state.get("levelId", 1), default=1, minimum=1, maximum=20)
     return {
         "levelId": level_id,
         "targets": [{k: m[k] for k in allowed_marble_keys} for m in targets],
         "shooter": {k: shooter[k] for k in allowed_marble_keys},
-        "playerScore": max(0, min(int(state.get("playerScore", 0)), TOTAL_MARBLES)),
-        "computerScore": max(0, min(int(state.get("computerScore", 0)), TOTAL_MARBLES)),
+        "playerScore": safe_int(state.get("playerScore", 0)),
+        "computerScore": safe_int(state.get("computerScore", 0)),
         "turn": turn,
         "moving": bool(state.get("moving", False)),
         "gameOver": bool(state.get("gameOver", False)),
-        "shotCount": max(0, int(state.get("shotCount", 0))),
+        "shotCount": safe_int(state.get("shotCount", 0), maximum=1000000),
     }
 
 
@@ -369,4 +378,4 @@ def handle_disconnect():
 if __name__ == "__main__":
     # Local testing: http://127.0.0.1:5000
     # For players on different networks, deploy this app to a public HTTPS host.
-    socketio.run(app, host="0.0.0.0", port=5000, debug=True, allow_unsafe_werkzeug=True)
+    socketio.run(app, host="0.0.0.0", port=5000, debug=False, allow_unsafe_werkzeug=True)
