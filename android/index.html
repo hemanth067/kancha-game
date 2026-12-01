@@ -3,9 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1512">
-<link rel="manifest" href="/android/manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>போளை — The Marble Game</title>
 
 <style>
@@ -344,6 +342,11 @@ footer {
 .profile-fields input, .profile-fields select { min-width:0; width:100%; padding:10px; border-radius:9px; border:1px solid #52675b; background:#101a18; color:var(--text); font:inherit; }
 .profile-fields input[type=color] { height:39px; padding:4px; }
 .profile-card label, .online-profile label { display:block; color:var(--muted); font-size:11px; margin:0 0 5px; }
+.profile-card { position:relative; overflow:hidden; }
+.profile-card:before { content:""; position:absolute; width:110px;height:110px;right:-48px;top:-58px;border-radius:50%;background:rgba(241,197,107,.07);pointer-events:none; }
+.profile-card h3 { display:flex;align-items:center;gap:8px; }
+.profile-card h3:before { content:"🎮";font-size:17px; }
+.profile-fields select:focus,.profile-fields input:focus { outline:2px solid rgba(241,197,107,.55);outline-offset:1px; }
 .online-profile { display:grid; grid-template-columns:1fr 74px; gap:8px; margin:0 0 12px; }
 .online-profile input { min-width:0; width:100%; padding:10px; border-radius:9px; border:1px solid #52675b; background:#101a18; color:var(--text); font:inherit; }
 .online-profile input[type=color] { height:40px; padding:4px; }
@@ -366,7 +369,7 @@ body {
 .logo {
   border: 2px solid rgba(255,255,255,.35);
   box-shadow: 0 8px 24px rgba(241,197,107,.2), inset 0 1px 5px rgba(255,255,255,.55);
-  animation: kanchaLogoFloat 3s ease-in-out infinite;
+  animation: none;
 }
 @keyframes kanchaLogoFloat {
   0%, 100% { transform: translateY(0); }
@@ -375,7 +378,7 @@ body {
 .game-panel, .side-panel {
   background: linear-gradient(145deg, rgba(31,49,41,.98), rgba(19,32,26,.98));
   border-color: rgba(169,232,179,.18);
-  box-shadow: 0 14px 36px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035);
+  box-shadow: none;
 }
 .game-top h2 { letter-spacing: .2px; }
 .pill {
@@ -384,13 +387,13 @@ body {
 }
 .board-wrap {
   border: 3px solid rgba(255,224,164,.32);
-  box-shadow: 0 12px 28px rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.08);
+  box-shadow: none;
 }
 .btn {
   box-shadow: 0 5px 14px rgba(0,0,0,.18);
 }
-.btn-primary { box-shadow: 0 5px 18px rgba(241,197,107,.18); }
-.btn:hover { transform: translateY(-1px); }
+.btn-primary { box-shadow: none; }
+.btn:hover { filter: brightness(1.04); }
 .avatar {
   border: 1px solid rgba(255,255,255,.18);
   box-shadow: inset 0 1px 5px rgba(255,255,255,.12), 0 4px 10px rgba(0,0,0,.18);
@@ -424,6 +427,275 @@ select:focus, input:focus {
 .level-bottom .hint { flex:1; }
 .level-panel select:disabled { opacity:.55; }
 @media(max-width:560px){.level-head,.level-bottom{align-items:flex-start;flex-direction:column}.level-reward{text-align:left}}
+.overlay.show .overlay-card { animation: result-pop .28s ease-out both; }
+.overlay.victory .overlay-card { animation: result-pop .28s ease-out both, victory-glow 1.8s ease-in-out .28s 2; }
+.overlay.defeat .overlay-card { animation: result-pop .28s ease-out both, defeat-shake .38s ease-in-out .28s 1; }
+.overlay.victory h2 { color: #ffe18a; text-shadow: 0 0 18px rgba(241,197,107,.5); }
+.overlay.defeat h2 { color: #ffaaa0; }
+@keyframes result-pop { from { opacity:0; transform:translateY(12px) scale(.94); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes victory-glow { 50% { filter:drop-shadow(0 0 12px rgba(255,215,100,.7)); } }
+@keyframes defeat-shake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .overlay.show .overlay-card, .overlay.victory .overlay-card, .overlay.defeat .overlay-card { animation:none; }
+}
+
+/* REAL-WORLD VILLAGE ARENA THEME — static styling, no idle animation */
+:root {
+  --bg: #21170f;
+  --panel: #f2e8d4;
+  --text: #2b211b;
+  --muted: #786858;
+  --gold: #a94e2d;
+  --green: #4e6948;
+}
+body {
+  color: #f5ead8;
+  background:
+    radial-gradient(ellipse at 76% 16%, rgba(171,105,58,.2), transparent 42%),
+    linear-gradient(135deg,#1b140f,#302116 55%,#17120e);
+  font-family: Georgia, "Times New Roman", serif;
+}
+.app { max-width: 1500px; padding: 18px 22px 26px; }
+header { margin-bottom: 16px; }
+.brand h1 { font-family: Georgia,serif; font-size: clamp(28px,3vw,42px); letter-spacing:-1.8px; color:#f4e7d0; }
+.brand p { color:#c9b79d; font-family:system-ui,sans-serif; }
+.logo { border-radius:50%; background:linear-gradient(145deg,#f3d89e,#c28a4e); border:3px solid #f8e7c4; box-shadow:inset 0 2px 5px #fff8,0 3px 12px #0005; }
+.status { color:#b9d0a2; }
+.experience-layout { display:grid; grid-template-columns:minmax(320px, .76fr) minmax(0,1.5fr); gap:18px; align-items:start; }
+.setup-rail { min-width:0; padding:20px; border:1px solid #d7c4a4; border-radius:5px; color:#30251d; background:linear-gradient(135deg,rgba(255,252,242,.97),rgba(231,216,190,.98)); box-shadow:0 12px 35px #0004,inset 0 0 0 5px rgba(255,255,255,.28); }
+.setup-rail .game-panel,.setup-rail .side-panel { color:#30251d; background:transparent; border:0; border-bottom:1px solid #d5c3a5; border-radius:0; padding:10px 0 18px; box-shadow:none; }
+.setup-rail .game-panel:last-child { border-bottom:0; }
+.setup-rail h2,.setup-rail h3,.setup-rail .section-title { color:#513522; font-family:Georgia,serif; }
+.setup-rail .hint,.setup-rail label,.setup-rail .rules,.setup-rail .level-reward small { color:#786858 !important; }
+.setup-rail .pill { color:#fff0d7; background:#8f4d32; border:0; box-shadow:none; }
+.setup-rail .profile-card { background:#f7efdf; border:1px solid #d7c5a7; border-radius:8px; }
+.setup-rail .profile-card h3 { color:#8e4a2e; }
+.setup-rail .profile-fields input,.setup-rail .profile-fields select,.setup-rail .online-profile input,.setup-rail select,.setup-rail #roomCode {
+  color:#30251d !important; background:#fffaf0 !important; border:1px solid #cbb897 !important; border-radius:5px !important;
+}
+.setup-rail .btn-primary { color:#fff8eb; background:linear-gradient(135deg,#b85e39,#843b26); border-radius:7px; box-shadow:0 3px 0 #6d2d1d; }
+.setup-rail .btn-secondary { color:#fff8eb; background:#59694c; border-radius:7px; }
+.setup-rail .turn-message { color:#43543a; background:#e4ead8; border:1px solid #c3d0b4; }
+.setup-rail .divider { background:#d7c5a7; }
+.layout { min-width:0; grid-template-columns:minmax(0,1fr) 225px; gap:14px; }
+.layout > .game-panel { background:linear-gradient(145deg,#3a281b,#24190f); border:1px solid #8d6748; border-radius:8px; padding:14px; box-shadow:0 14px 35px #0005; }
+.layout > .game-panel .game-top h2 { color:#f5e4c7; font-family:Georgia,serif; font-size:20px; }
+.layout .pill { color:#fff0d7; background:#765036; border:1px solid #a27a52; }
+.board-wrap { border:5px solid #765034; border-radius:5px; background:#a96e42; box-shadow:inset 0 0 0 2px #e1c08b,0 8px 20px #0006; }
+.layout .side-panel { color:#f3e4cb; background:linear-gradient(145deg,#3a281b,#24190f); border:1px solid #8d6748; border-radius:8px; }
+.layout .side-panel .score-title,.layout .side-panel .rules,.layout .side-panel .power-head { color:#cbb99e; }
+.layout .side-panel .divider { background:#74563d; }
+.layout .side-panel .avatar { background:#795239; }
+.layout .side-panel .turn-message { background:#394a34; color:#e5efcf; }
+footer { color:#c3ad8d; }
+@media(max-width:1000px) {
+  .experience-layout { grid-template-columns:1fr; }
+  .setup-rail { order:2; }
+  .layout { order:1; }
+}
+@media(max-width:700px) {
+  .app { padding:10px; }
+  .experience-layout { gap:12px; }
+  .setup-rail { padding:14px; }
+  .layout { grid-template-columns:1fr; }
+}
+
+
+/* POLAI — Pallanguzhi-inspired visual language, while keeping marble gameplay */
+:root {
+  --bg:#e8d8b8;
+  --panel:#f7edda;
+  --text:#39261b;
+  --muted:#806b55;
+  --gold:#e6a43d;
+  --green:#496b42;
+}
+html { background:#c98b35; }
+body {
+  position:relative;
+  color:#38251a;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255,250,229,.85), transparent 65%),
+    linear-gradient(135deg,#d9bd8d,#f0e3c7 48%,#d8bd8f);
+  font-family:Georgia,"Noto Serif Tamil","Times New Roman",serif;
+  padding:14px;
+}
+body::before {
+  content:"";
+  position:fixed;
+  inset:7px;
+  z-index:5;
+  pointer-events:none;
+  border:3px solid #4d2818;
+  border-radius:30px;
+  background:
+    radial-gradient(circle at 12px 12px,#4d2818 0 4px,transparent 4.8px) top left/54px 24px repeat-x,
+    radial-gradient(circle at 12px 12px,#4d2818 0 4px,transparent 4.8px) bottom left/54px 24px repeat-x;
+  box-shadow:inset 0 0 0 5px rgba(255,245,218,.55),0 0 0 5px #d99b3d;
+}
+.app {
+  position:relative;
+  isolation:isolate;
+  max-width:1500px;
+  padding:30px 34px 22px;
+}
+.app::before,.app::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:185px;
+  width:150px;
+  height:380px;
+  opacity:.82;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 24px 105px at 30% 24%,#47784a 0 65%,#315c37 68%,transparent 73%) 0 0/100% 100% no-repeat,
+    radial-gradient(ellipse 23px 112px at 72% 42%,#5e8c50 0 65%,#315c37 68%,transparent 73%) 0 0/100% 100% no-repeat,
+    radial-gradient(ellipse 19px 90px at 42% 68%,#729a58 0 65%,#315c37 68%,transparent 73%) 0 0/100% 100% no-repeat;
+  filter:drop-shadow(2px 5px 3px rgba(45,54,27,.18));
+}
+.app::before { left:-22px; transform:rotate(-12deg); }
+.app::after { right:-22px; transform:scaleX(-1) rotate(-12deg); }
+header {
+  position:relative;
+  justify-content:center;
+  margin:12px auto 26px;
+  min-height:150px;
+}
+.brand {
+  flex-direction:column;
+  gap:5px;
+  text-align:center;
+  padding:20px 48px 18px;
+  min-width:min(620px,75%);
+  color:#fff0d4;
+  background:linear-gradient(145deg,#b94c2e,#96391f);
+  border:2px solid #6d2c1d;
+  border-radius:28px 28px 18px 18px;
+  outline:1px dashed rgba(255,232,190,.65);
+  outline-offset:-11px;
+  box-shadow:0 7px 0 #4d281b,0 13px 25px rgba(70,39,20,.2);
+}
+.brand .logo {
+  width:40px;height:40px;
+  border-radius:50%;
+  border:2px solid #f6d79d;
+  background:radial-gradient(circle at 32% 28%,#fff,#4f9fc0 30%,#155278 70%);
+  color:transparent;
+  font-size:0;
+  box-shadow:0 2px 6px #4a241b;
+}
+.brand h1 {
+  color:#fff0d5;
+  font-family:Georgia,"Noto Serif Tamil",serif;
+  font-size:clamp(38px,5vw,62px);
+  line-height:1;
+  letter-spacing:0;
+  text-shadow:0 2px 0 rgba(71,30,16,.3);
+}
+.brand p { color:#f5d9b5;font-size:13px;letter-spacing:2px;text-transform:uppercase; }
+.status {
+  position:absolute;right:4px;top:0;
+  color:#45643c;
+  font-family:system-ui,sans-serif;
+}
+.experience-layout {
+  grid-template-columns:minmax(310px,.82fr) minmax(0,1.5fr);
+  gap:22px;
+}
+.setup-rail {
+  padding:20px;
+  border:2px solid #6d3a25;
+  border-radius:18px;
+  color:#39261b;
+  background:rgba(249,240,220,.94);
+  box-shadow:0 5px 0 rgba(77,40,24,.18),inset 0 0 0 5px rgba(255,255,255,.38);
+}
+.setup-rail .game-panel,.setup-rail .side-panel {
+  background:transparent;
+  border:0;
+  border-bottom:1px dashed #c3a77e;
+  border-radius:0;
+  color:#39261b;
+  box-shadow:none;
+}
+.setup-rail .game-top h2,.setup-rail h2,.setup-rail h3,.setup-rail .section-title {
+  color:#8f3e27;
+  font-family:Georgia,"Noto Serif Tamil",serif;
+}
+.setup-rail .hint,.setup-rail label,.setup-rail .rules,.setup-rail p { color:#79634d; }
+.setup-rail .pill {
+  color:#fff0d8;background:#a64a2c;border:0;border-radius:4px;
+}
+.setup-rail .profile-card {
+  background:#f3e5c9;
+  border:1px solid #c9a77c;
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 #fff8;
+}
+.setup-rail .profile-card h3 { color:#934128; }
+.setup-rail .profile-fields input,.setup-rail .profile-fields select,
+.setup-rail .online-profile input,.setup-rail select,.setup-rail #roomCode {
+  color:#3b291e !important;background:#fff9ed !important;
+  border:1px solid #bda17a !important;border-radius:6px !important;
+}
+.setup-rail .btn-primary {
+  color:#fff3dc;background:linear-gradient(#b95331,#91391f);
+  border-radius:7px;box-shadow:0 3px 0 #6c2d1c;
+}
+.setup-rail .btn-secondary { color:#fff5e1;background:#526b43;border-radius:7px; }
+.setup-rail .turn-message { color:#405a35;background:#e2e9d2;border:1px solid #b8c79f; }
+.setup-rail .divider { background:#d5bd98; }
+.layout {
+  min-width:0;
+  grid-template-columns:minmax(0,1fr) 220px;
+  gap:14px;
+}
+.layout > .game-panel,.layout > .side-panel {
+  color:#f7ead2;
+  background:linear-gradient(145deg,#7b482c,#4c2d20);
+  border:2px solid #3f261c;
+  border-radius:14px;
+  box-shadow:0 6px 0 rgba(71,39,23,.22);
+}
+.layout > .game-panel { padding:14px; }
+.layout .game-top h2 { color:#fff0d6;font-family:Georgia,serif; }
+.layout .pill { color:#fff0d6;background:#9a5432;border:1px solid #c18b58; }
+.board-wrap {
+  border:6px solid #c18a4d;
+  border-radius:8px;
+  background:#a96e42;
+  box-shadow:inset 0 0 0 2px #f3d9a6,0 4px 12px #2b170e88;
+}
+.layout .side-panel { background:linear-gradient(145deg,#6d432b,#43291d); }
+.layout .side-panel .score-title,.layout .side-panel .rules,.layout .side-panel .power-head { color:#e1c6a1; }
+.layout .side-panel .divider { background:#9a704b; }
+.layout .side-panel .avatar { background:#98623b;border:1px solid #d0a16a; }
+.layout .side-panel .turn-message { color:#f4efd9;background:#4b633c;border:1px solid #82966a; }
+.power-track { background:#2e1c14; }
+.power-fill { background:linear-gradient(90deg,#8da85a,#e7ad47); }
+footer { color:#805f42;font-family:Georgia,serif;letter-spacing:.5px; }
+@media(max-width:1000px) {
+  .app::before,.app::after { opacity:.25;width:90px; }
+  .experience-layout { grid-template-columns:1fr; }
+  .setup-rail { order:2; }
+  .layout { order:1; }
+}
+@media(max-width:700px) {
+  body { padding:8px; }
+  body::before { inset:4px;border-radius:18px; }
+  .app { padding:18px 14px; }
+  header { min-height:120px; }
+  .brand { min-width:90%;padding:18px 22px; }
+  .brand h1 { font-size:42px; }
+  .status { top:-12px;right:0;font-size:10px; }
+  .app::before,.app::after { display:none; }
+  .layout { grid-template-columns:1fr; }
+}
+
+
+
+
 /* Polai arena and responsive layout refinement */
 .app { max-width:1640px; width:100%; padding:20px 24px 18px; }
 .experience-layout {
@@ -456,7 +728,6 @@ canvas { image-rendering:auto; }
   .layout > .side-panel { display:grid; grid-template-columns:1fr 1fr; }
 }
 
-
 </style>
 </head>
 
@@ -475,6 +746,8 @@ canvas { image-rendering:auto; }
 </header>
 
 
+<div class="experience-layout">
+<div class="setup-rail">
 <section class="game-panel" style="margin-bottom:22px;" id="playerSelection">
   <div class="game-top">
     <h2>🧑‍🤝‍🧑 Player Selection & Profiles</h2>
@@ -486,16 +759,18 @@ canvas { image-rendering:auto; }
       <h3>Player 1</h3>
       <div class="profile-fields">
         <div><label for="player1Name">Player name</label><input id="player1Name" maxlength="20" value="Player 1"></div>
-        <div><label for="player1Avatar">Avatar</label><select id="player1Avatar"><option>😀</option><option>😎</option><option>🦊</option><option>🐯</option><option>🐼</option><option>🐸</option><option>🐵</option><option>🚀</option><option>⚽</option><option>👑</option></select></div>
-        <div style="grid-column:1/-1"><label for="player1Color">Shooter marble colour</label><input id="player1Color" type="color" value="#398de7"></div>
+        <div><label for="player1Avatar">Character</label><select id="player1Avatar"><option value="😀">😀 Rookie</option><option value="😎">😎 Cool Pro</option><option value="🦊">🦊 Fox (Lv. 2)</option><option value="🐯">🐯 Tiger (Lv. 3)</option><option value="🐼">🐼 Panda (Lv. 4)</option><option value="🐸">🐸 Frog (Lv. 5)</option><option value="🐵">🐵 Monkey (Lv. 6)</option><option value="🚀">🚀 Space Ace (Lv. 8)</option><option value="⚽">⚽ Striker (Lv. 10)</option><option value="👑">👑 Champion (Lv. 15)</option></select></div>
+        <div style="grid-column:1/-1"><label for="player1Color">Marble base colour</label><input id="player1Color" type="color" value="#398de7"></div>
+        <div style="grid-column:1/-1"><label for="player1Finish">Marble design</label><select id="player1Finish"><option value="classic">🔵 Classic glass</option><option value="pearl">✨ Pearl (Lv. 2)</option><option value="neon">💡 Neon (Lv. 4)</option><option value="galaxy">🌌 Galaxy (Lv. 7)</option></select></div>
       </div>
     </div>
     <div class="profile-card">
       <h3>Player 2</h3>
       <div class="profile-fields">
         <div><label for="player2Name">Player name</label><input id="player2Name" maxlength="20" value="Player 2"></div>
-        <div><label for="player2Avatar">Avatar</label><select id="player2Avatar"><option>🟠</option><option>😺</option><option>🤖</option><option>🐻</option><option>🐼</option><option>🐰</option><option>🐲</option><option>🦁</option><option>🏆</option><option>🎯</option></select></div>
-        <div style="grid-column:1/-1"><label for="player2Color">Shooter marble colour</label><input id="player2Color" type="color" value="#e64b55"></div>
+        <div><label for="player2Avatar">Character</label><select id="player2Avatar" onchange="selectKishoreCharacter()"><option value="🟠">🟠 Rookie</option><option value="👦">👦 Kishore (Special)</option><option value="😺">😺 Cat Pro</option><option value="🤖">🤖 Robot</option><option value="🐻">🐻 Bear (Lv. 2)</option><option value="🐼">🐼 Panda (Lv. 4)</option><option value="🐰">🐰 Bunny (Lv. 5)</option><option value="🐲">🐲 Dragon (Lv. 8)</option><option value="🦁">🦁 Lion (Lv. 10)</option><option value="🏆">🏆 Trophy (Lv. 15)</option><option value="🎯">🎯 Sharpshooter (Lv. 6)</option></select></div>
+        <div style="grid-column:1/-1"><label for="player2Color">Marble base colour</label><input id="player2Color" type="color" value="#e64b55"></div>
+        <div style="grid-column:1/-1"><label for="player2Finish">Marble design</label><select id="player2Finish"><option value="classic">🔴 Classic glass</option><option value="pearl">✨ Pearl (Lv. 2)</option><option value="neon">💡 Neon (Lv. 4)</option><option value="galaxy">🌌 Galaxy (Lv. 7)</option></select></div>
       </div>
     </div>
   </div>
@@ -561,6 +836,7 @@ canvas { image-rendering:auto; }
 </section>
 
 
+</div>
 
 <main class="layout">
 
@@ -568,22 +844,26 @@ canvas { image-rendering:auto; }
     <div class="game-top">
       <h2>Marble arena</h2>
       <span class="pill" id="turnBadge">Your turn</span>
+      <button class="btn btn-secondary" id="polaiLagCheck" type="button" onclick="runPolaiLagCheck()" style="font-size:12px;padding:6px 10px;">Run lag check</button>
     </div>
 
     <div class="board-wrap">
-      <canvas id="board" width="720" height="720"></canvas>
+      <canvas id="board" width="600" height="600"></canvas>
 
       <div class="overlay" id="overlay">
         <div class="overlay-card">
           <h2 id="endTitle">Game over!</h2>
           <p id="endText">Start a new game to play again.</p>
           <button class="btn btn-primary" id="nextLevelButton" style="display:none;margin:0 0 10px;" onclick="goToNextLevel()">➡️ Next level</button>
-          <button class="btn btn-primary" onclick="newGame()">
-            Play again
+          <button class="btn btn-secondary" id="soundToggleButton" type="button" onclick="toggleGameSound()" style="display:block;margin:12px auto 0;">🔊 Sound: On</button>
+          <button class="btn btn-primary" id="replayLevelButton" onclick="newGame()">
+            🔁 Replay Level
           </button>
         </div>
       </div>
     </div>
+
+    <p id="polaiLagResult" role="status" style="font-size:12px;margin:6px 0;color:#6b4a32;">Performance check: not run</p>
 
     <div class="game-controls">
       <p class="hint" id="hint">
@@ -647,14 +927,14 @@ canvas { image-rendering:auto; }
     </section>
   </aside>
 </main>
+</div>
 
 <footer>
   போளை · A classic game of skill, aim and timing
 </footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"
-  onerror="this.onerror=null;document.write('<scr'+'ipt src=&quot;https://unpkg.com/socket.io-client@4.8.1/dist/socket.io.min.js&quot;><\\/scr'+'ipt>');"></script>
+
 <script>
 
 let gameId = null;
@@ -667,50 +947,39 @@ let onlineIsHost = false;
 let onlineLastSync = 0;
 let gameMode = "computer";
 let playerProfiles = {
-  player1: { name: "Player 1", avatar: "😀", color: "#398de7" },
-  player2: { name: "Player 2", avatar: "🟠", color: "#e64b55" }
+  player1: { name: "Player 1", avatar: "😀", color: "#398de7", finish: "classic" },
+  player2: { name: "Player 2", avatar: "🟠", color: "#e64b55", finish: "classic" }
 };
 
 const onlineStatusElement = document.getElementById("onlineStatus");
 const onlinePlayersElement = document.getElementById("onlinePlayers");
 
-if (typeof io === "function") {
-  socket = io();
+let socketScriptLoading = false;
+let socketHandlersReady = false;
 
+function setupOnlineSocket() {
+  if (socket || typeof io !== "function") return !!socket;
+  socket = io({ autoConnect: false });
   socket.on("connect", () => {
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent =
-        "Connected to server. Create a room or join with a code.";
-    }
+    if (onlineStatusElement) onlineStatusElement.textContent =
+      "Connected to server. Create a room or join with a code.";
   });
-
   socket.on("connect_error", () => {
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent =
-        "Cannot connect to server. Check that app.py is running.";
-    }
+    if (onlineStatusElement) onlineStatusElement.textContent =
+      "Cannot connect to server. Check your internet connection and try again.";
   });
-
   socket.on("room_update", room => {
     if (!room) return;
-
     onlineRoomCode = room.room_code || onlineRoomCode;
-
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent =
-        `Room ${onlineRoomCode} — ${room.status || "waiting"}`;
-    }
-
+    if (onlineStatusElement) onlineStatusElement.textContent =
+      `Room ${onlineRoomCode} — ${room.status || "waiting"}`;
     updateOnlineRoomDisplay(room);
-
     const players = room.players || [];
-
     if (players[0]) {
       document.getElementById("playerOneLabel").textContent = players[0].name;
       document.getElementById("playerOneAvatarDisplay").textContent = players[0].avatar || "😀";
       playerProfiles.player1.color = players[0].color || playerProfiles.player1.color;
     }
-
     if (players[1]) {
       document.getElementById("playerTwoLabel").textContent = players[1].name;
       document.getElementById("playerTwoAvatarDisplay").textContent = players[1].avatar || "🟠";
@@ -718,26 +987,18 @@ if (typeof io === "function") {
     }
     updateUI();
   });
-
   socket.on("online_game_started", data => {
     onlinePlayerIndex = data.player_index;
     onlineIsHost = onlinePlayerIndex === 0;
     onlineGameStarted = true;
-
     newGame(true);
-
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent = onlineIsHost
-        ? "Both players connected. You are Player 1 (game host). Your turn first."
-        : "Both players connected. You are Player 2. Waiting for Player 1's game state.";
-    }
-
+    if (onlineStatusElement) onlineStatusElement.textContent = onlineIsHost
+      ? "Both players connected. You are Player 1 (game host). Your turn first."
+      : "Both players connected. You are Player 2. Waiting for Player 1's game state.";
     updateUI();
   });
-
   socket.on("online_shot", data => {
     if (!onlineIsHost || !data) return;
-
     shooter.vx = Number(data.vx) || 0;
     shooter.vy = Number(data.vy) || 0;
     moving = true;
@@ -745,34 +1006,58 @@ if (typeof io === "function") {
     pointer = null;
     startGameLoop();
   });
-
   socket.on("online_state", data => {
     if (!data || onlineIsHost) return;
     applyOnlineState(data.state);
   });
-
   socket.on("online_game_restart", data => {
     newGame(true);
-
-    if (data && data.state) {
-      applyOnlineState(data.state);
-    }
+    if (data && data.state) applyOnlineState(data.state);
   });
-
   socket.on("online_opponent_left", () => {
     onlineGameStarted = false;
-
-    if (onlineStatusElement) {
-      onlineStatusElement.textContent =
-        "Your opponent disconnected. Waiting for another player.";
-    }
+    if (onlineStatusElement) onlineStatusElement.textContent =
+      "Your opponent disconnected. Waiting for another player.";
   });
-
-} else if (onlineStatusElement) {
-  onlineStatusElement.textContent =
-    "Socket.IO library unavailable. Check your internet connection.";
+  socketHandlersReady = true;
+  socket.connect();
+  return true;
 }
 
+function ensureOnlineSocket() {
+  if (socket) {
+    if (!socket.connected && !socket.active) socket.connect();
+    return;
+  }
+  if (typeof io === "function") {
+    setupOnlineSocket();
+    return;
+  }
+  if (socketScriptLoading) return;
+  socketScriptLoading = true;
+  const loadFrom = (url, fallback) => {
+    const script = document.createElement("script");
+    script.src = url;
+    script.async = true;
+    script.onload = () => {
+      socketScriptLoading = false;
+      if (typeof io === "function") setupOnlineSocket();
+      else if (onlineStatusElement) onlineStatusElement.textContent =
+        "Online multiplayer library failed to load. Check your internet connection.";
+    };
+    script.onerror = () => {
+      script.remove();
+      if (fallback) loadFrom("https://unpkg.com/socket.io-client@4.8.1/dist/socket.io.min.js", false);
+      else {
+        socketScriptLoading = false;
+        if (onlineStatusElement) onlineStatusElement.textContent =
+          "Online multiplayer library failed to load. Check your internet connection.";
+      }
+    };
+    document.head.appendChild(script);
+  };
+  loadFrom("https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js", true);
+}
 
 function updateOnlineRoomDisplay(room) {
   if (!onlinePlayersElement || !room) return;
@@ -891,26 +1176,40 @@ function loadPlayerProfiles() {
       playerProfiles.player1 = {
         name: String(saved.player1.name || "Player 1").slice(0, 20),
         avatar: String(saved.player1.avatar || "😀"),
-        color: /^#[0-9a-fA-F]{6}$/.test(saved.player1.color) ? saved.player1.color : "#398de7"
+        color: /^#[0-9a-fA-F]{6}$/.test(saved.player1.color) ? saved.player1.color : "#398de7",
+        finish: ["classic","pearl","neon","galaxy"].includes(saved.player1.finish) ? saved.player1.finish : "classic"
       };
     }
     if (saved.player2) {
       playerProfiles.player2 = {
         name: String(saved.player2.name || "Player 2").slice(0, 20),
         avatar: String(saved.player2.avatar || "🟠"),
-        color: /^#[0-9a-fA-F]{6}$/.test(saved.player2.color) ? saved.player2.color : "#e64b55"
+        color: /^#[0-9a-fA-F]{6}$/.test(saved.player2.color) ? saved.player2.color : "#e64b55",
+        finish: ["classic","pearl","neon","galaxy"].includes(saved.player2.finish) ? saved.player2.finish : "classic"
       };
     }
 
     document.getElementById("player1Name").value = playerProfiles.player1.name;
     document.getElementById("player1Avatar").value = playerProfiles.player1.avatar;
     document.getElementById("player1Color").value = playerProfiles.player1.color;
+    document.getElementById("player1Finish").value = playerProfiles.player1.finish || "classic";
     document.getElementById("player2Name").value = playerProfiles.player2.name;
     document.getElementById("player2Avatar").value = playerProfiles.player2.avatar;
     document.getElementById("player2Color").value = playerProfiles.player2.color;
+    document.getElementById("player2Finish").value = playerProfiles.player2.finish || "classic";
     document.getElementById("profileStatus").textContent = "Your saved profiles were loaded.";
   } catch (error) {
     console.warn("Could not load saved player profiles:", error);
+  }
+}
+
+
+function selectKishoreCharacter() {
+  const avatar = document.getElementById("player2Avatar");
+  if (avatar && avatar.value === "👦") {
+    document.getElementById("player2Name").value = "Kishore";
+    document.getElementById("player2Color").value = "#d98b3d";
+    document.getElementById("profileStatus").textContent = "Kishore character selected. Save profiles to keep it.";
   }
 }
 
@@ -918,9 +1217,11 @@ function applyPlayerProfiles() {
   playerProfiles.player1.name = document.getElementById("player1Name").value.trim() || "Player 1";
   playerProfiles.player1.avatar = document.getElementById("player1Avatar").value;
   playerProfiles.player1.color = document.getElementById("player1Color").value;
+  playerProfiles.player1.finish = document.getElementById("player1Finish").value;
   playerProfiles.player2.name = document.getElementById("player2Name").value.trim() || "Player 2";
   playerProfiles.player2.avatar = document.getElementById("player2Avatar").value;
   playerProfiles.player2.color = document.getElementById("player2Color").value;
+  playerProfiles.player2.finish = document.getElementById("player2Finish").value;
 
   try {
     localStorage.setItem("kanchaPlayerProfiles", JSON.stringify(playerProfiles));
@@ -931,10 +1232,10 @@ function applyPlayerProfiles() {
 
   document.getElementById("playerOneLabel").textContent = playerProfiles.player1.name;
   document.getElementById("playerTwoLabel").textContent =
-    gameMode === "computer" ? "Computer" : playerProfiles.player2.name;
+    playerProfiles.player2.name;
   document.getElementById("playerOneAvatarDisplay").textContent = playerProfiles.player1.avatar;
   document.getElementById("playerTwoAvatarDisplay").textContent =
-    gameMode === "computer" ? "🤖" : playerProfiles.player2.avatar;
+    playerProfiles.player2.avatar;
 
   updateUI();
   draw();
@@ -948,6 +1249,9 @@ function changeGameMode() {
   document.getElementById("onlineControls").hidden =
     gameMode !== "online";
 
+  // Load multiplayer networking only when the player selects Online mode.
+  if (gameMode === "online") ensureOnlineSocket();
+
   const help = document.getElementById("modeHelp");
 
   if (gameMode === "computer") {
@@ -955,7 +1259,7 @@ function changeGameMode() {
       "You play against the computer. You shoot first.";
 
     document.getElementById("playerOneLabel").textContent = "You";
-    document.getElementById("playerTwoLabel").textContent = "Computer";
+    document.getElementById("playerTwoLabel").textContent = playerProfiles.player2.name;
 
   } else if (gameMode === "local") {
     help.textContent =
@@ -1132,9 +1436,11 @@ function completeCurrentLevel(){
 }
 
 const canvas = document.getElementById("board");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
 
 const SIZE = 720;
+// Render the 720-unit game world to a lighter 600px canvas for smoother play.
+ctx.scale(canvas.width / SIZE, canvas.height / SIZE);
 const center = { x: 360, y: 360 };
 const circleRadius = 245;
 const marbleRadius = 17;
@@ -1273,8 +1579,8 @@ function updateUI() {
     turn === "player1"
       ? (gameMode === "computer" ? "You" : "Player 1")
       : turn === "player2"
-        ? "Player 2"
-        : "Computer";
+        ? playerProfiles.player2.name
+        : playerProfiles.player2.name;
 
   document.getElementById("turnBadge").textContent =
     `${turnName}'s turn`;
@@ -1295,8 +1601,8 @@ function updateUI() {
   document.getElementById("playerOneLabel").textContent =
     gameMode === "computer" ? playerProfiles.player1.name : playerProfiles.player1.name;
   if (gameMode === "computer") {
-    document.getElementById("playerTwoLabel").textContent = "Computer";
-    document.getElementById("playerTwoAvatarDisplay").textContent = "🤖";
+    document.getElementById("playerTwoLabel").textContent = playerProfiles.player2.name;
+    document.getElementById("playerTwoAvatarDisplay").textContent = playerProfiles.player2.avatar;
   } else if (gameMode === "local") {
     document.getElementById("playerTwoLabel").textContent = playerProfiles.player2.name;
     document.getElementById("playerTwoAvatarDisplay").textContent = playerProfiles.player2.avatar;
@@ -1304,69 +1610,105 @@ function updateUI() {
 }
 
 
+let lastPowerPercent = -1;
 function updatePower(value) {
-  const percent =
-    Math.round(Math.min(value, 160) / 160 * 100);
-
-  document.getElementById("powerValue").textContent =
-    percent + "%";
-
-  document.getElementById("powerFill").style.width =
-    percent + "%";
+  const percent = Math.round(Math.min(value, 160) / 160 * 100);
+  if (percent === lastPowerPercent) return;
+  lastPowerPercent = percent;
+  document.getElementById("powerValue").textContent = percent + "%";
+  document.getElementById("powerFill").style.width = percent + "%";
 }
 
 
+// Cache each marble's artwork once; moving marbles reuse the same small sprite.
+const marbleSpriteCache = new Map();
+
+function getMarbleSprite(m, finish) {
+  const radius = Math.max(1, Math.ceil(m.r));
+  const color = m.color || "#398de7";
+  const key = radius + "|" + color + "|" + finish;
+  let sprite = marbleSpriteCache.get(key);
+  if (sprite) return sprite;
+
+  const pad = 7;
+  const size = radius * 2 + pad * 2;
+  sprite = document.createElement("canvas");
+  sprite.width = size;
+  sprite.height = size;
+  const g = sprite.getContext("2d");
+  const x = size / 2;
+  const y = size / 2;
+
+  // Shadow and glass body are rasterized only once for this appearance.
+  g.beginPath();
+  g.ellipse(x + 4, y + 7, radius, radius * .72, 0, 0, Math.PI * 2);
+  g.fillStyle = "rgba(46,32,20,.25)";
+  g.fill();
+
+  const gradient = g.createRadialGradient(
+    x - radius * .35, y - radius * .4, 2,
+    x, y, radius * 1.2
+  );
+  gradient.addColorStop(0, "#ffffff");
+  gradient.addColorStop(.16, color);
+  gradient.addColorStop(.7, color);
+  gradient.addColorStop(1, "#26332d");
+  g.beginPath();
+  g.arc(x, y, radius, 0, Math.PI * 2);
+  g.fillStyle = gradient;
+  g.fill();
+
+  g.beginPath();
+  g.arc(x - radius * .22, y - radius * .2, radius * .62, Math.PI * 1.08, Math.PI * 1.82);
+  g.strokeStyle = "rgba(255,255,255,.19)";
+  g.lineWidth = 2;
+  g.stroke();
+
+  if (finish === "pearl") {
+    g.strokeStyle = "rgba(255,255,255,.52)";
+    g.lineWidth = 1.5;
+    g.beginPath(); g.arc(x, y, radius * .58, 0, Math.PI * 2); g.stroke();
+  } else if (finish === "neon") {
+    g.strokeStyle = "rgba(255,255,255,.82)";
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(x, y, radius * .68, 0, Math.PI * 2); g.stroke();
+  } else if (finish === "galaxy") {
+    g.fillStyle = "rgba(255,255,255,.86)";
+    g.beginPath(); g.arc(x-radius*.3, y-radius*.22, Math.max(1,radius*.08), 0, Math.PI*2); g.fill();
+    g.beginPath(); g.arc(x+radius*.28, y-radius*.08, Math.max(1,radius*.08), 0, Math.PI*2); g.fill();
+    g.beginPath(); g.arc(x+radius*.04, y+radius*.32, Math.max(1,radius*.08), 0, Math.PI*2); g.fill();
+    g.strokeStyle = "rgba(220,230,255,.62)";
+    g.lineWidth = 1;
+    g.beginPath(); g.arc(x, y, radius*.62, -.8, 1.8); g.stroke();
+  }
+
+  g.beginPath();
+  g.ellipse(x - 5, y - 7, radius * .27, radius * .15, -.6, 0, Math.PI * 2);
+  g.fillStyle = "rgba(255,255,255,.8)";
+  g.fill();
+
+  g.beginPath();
+  g.arc(x, y, radius, 0, Math.PI * 2);
+  g.strokeStyle = "rgba(255,255,255,.25)";
+  g.lineWidth = 1.5;
+  g.stroke();
+
+  // Keep the cache bounded in case players change many colours.
+  if (marbleSpriteCache.size > 48) marbleSpriteCache.clear();
+  marbleSpriteCache.set(key, sprite);
+  return sprite;
+}
+
 function drawMarble(m) {
   if (!m.active) return;
-
-  // Soft shadow
-  ctx.beginPath();
-  ctx.ellipse(
-    m.x + 4, m.y + 7,
-    m.r, m.r * .72,
-    0, 0, Math.PI * 2
-  );
-  ctx.fillStyle = "rgba(46,32,20,.25)";
-  ctx.fill();
-
-  // Marble body
-  const gradient = ctx.createRadialGradient(
-    m.x - m.r * .35, m.y - m.r * .4, 2,
-    m.x, m.y, m.r * 1.2
-  );
-
-  gradient.addColorStop(0, "#ffffff");
-  gradient.addColorStop(.16, m.color);
-  gradient.addColorStop(.7, m.color);
-  gradient.addColorStop(1, "#26332d");
-
-  ctx.beginPath();
-  ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-  ctx.fillStyle = gradient;
-  ctx.fill();
-
-  // Subtle inner glass reflection for a polished marble look.
-  ctx.beginPath();
-  ctx.arc(m.x - m.r * .22, m.y - m.r * .2, m.r * .62, Math.PI * 1.08, Math.PI * 1.82);
-  ctx.strokeStyle = "rgba(255,255,255,.19)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // Glass shine
-  ctx.beginPath();
-  ctx.ellipse(
-    m.x - 5, m.y - 7,
-    m.r * .27, m.r * .15,
-    -.6, 0, Math.PI * 2
-  );
-  ctx.fillStyle = "rgba(255,255,255,.8)";
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255,255,255,.25)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  let finish = "classic";
+  if (m === shooter) {
+    finish = (turn === "player2" ? playerProfiles.player2.finish : playerProfiles.player1.finish) || "classic";
+  }
+  const sprite = getMarbleSprite(m, finish);
+  const radius = Math.max(1, Math.ceil(m.r));
+  const pad = 7;
+  ctx.drawImage(sprite, m.x - radius - pad, m.y - radius - pad);
 }
 
 let arenaBackground = null;
@@ -1536,11 +1878,16 @@ canvas.addEventListener("pointerdown", e => {
 
 
 // Move aiming pointer
+let aimRenderQueued = false;
 canvas.addEventListener("pointermove", e => {
   if (!dragging) return;
-
   pointer = getPointer(e);
-  draw();
+  if (aimRenderQueued) return;
+  aimRenderQueued = true;
+  requestAnimationFrame(() => {
+    aimRenderQueued = false;
+    if (dragging) draw();
+  });
 });
 
 
@@ -1596,6 +1943,15 @@ canvas.addEventListener("pointerup", e => {
   draw();
 });
 
+
+// If the browser interrupts a touch/pen gesture, clear aiming cleanly.
+canvas.addEventListener("pointercancel", () => {
+  if (!dragging) return;
+  dragging = false;
+  pointer = null;
+  updatePower(0);
+  draw();
+});
 
 // Marble movement and collision response
 function physics(dt) {
@@ -1675,10 +2031,12 @@ function physics(dt) {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
 
-      const dist = Math.hypot(dx, dy);
       const minDist = a.r + b.r;
+      const distSq = dx * dx + dy * dy;
 
-      if (dist > 0 && dist < minDist) {
+      // Most marble pairs are not touching; avoid square roots for those pairs.
+      if (distSq > 0 && distSq < minDist * minDist) {
+        const dist = Math.sqrt(distSq);
         const nx = dx / dist;
         const ny = dy / dist;
 
@@ -1695,6 +2053,7 @@ function physics(dt) {
           (a.vy - b.vy) * ny;
 
         if (relative > 0) {
+          playMarbleHitSound(relative);
           a.vx -= relative * nx;
           a.vy -= relative * ny;
 
@@ -1883,7 +2242,14 @@ function applyOnlineState(state) {
     document.getElementById("endText").textContent =
       `Final score: ${firstName} ${playerScore} — ${secondName} ${computerScore}`;
 
-    document.getElementById("overlay").classList.add("show");
+    const resultOverlay = document.getElementById("overlay");
+  resultOverlay.classList.remove("victory", "defeat");
+  if (levelCleared) resultOverlay.classList.add("victory");
+  else if (winner !== "Nobody") resultOverlay.classList.add("defeat");
+  resultOverlay.classList.add("show");
+  const soundButton = document.getElementById("soundToggleButton");
+  if (soundButton) soundButton.textContent = gameSoundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+  playResultSound(levelCleared);
 
   } else {
     document.getElementById("overlay").classList.remove("show");
@@ -1900,11 +2266,95 @@ function finishGame() {
     finishBackendGame().catch(console.error);
   }
 
+let gameSoundEnabled = true;
+let marbleAudioContext = null;
+let lastMarbleHitSoundAt = 0;
+try { gameSoundEnabled = localStorage.getItem("kanchaGameSound") !== "off"; } catch (_) {}
+
+function unlockMarbleAudio() {
+  if (!gameSoundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!marbleAudioContext) marbleAudioContext = new AudioCtx();
+    if (marbleAudioContext.state === "suspended") marbleAudioContext.resume().catch(() => {});
+  } catch (_) {}
+}
+
+// Unlock audio on the player's first touch/click so mobile browsers allow hit sounds.
+document.addEventListener("pointerdown", unlockMarbleAudio, { once: true, passive: true });
+
+function playMarbleHitSound(impactSpeed) {
+  if (!gameSoundEnabled || impactSpeed < 0.8) return;
+  const now = performance.now();
+  if (now - lastMarbleHitSoundAt < 65) return;
+  lastMarbleHitSoundAt = now;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!marbleAudioContext) marbleAudioContext = new AudioCtx();
+    const ctx = marbleAudioContext;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
+    // Scale the clink by collision strength: gentle taps stay quiet, hard hits ring louder.
+    const strength = Math.max(0, Math.min(1, (impactSpeed - 0.8) / 10));
+    const start = ctx.currentTime;
+    const volume = 0.018 + strength * 0.095;
+    const fundamental = 720 + strength * 620;
+
+    const makeTone = (frequency, type, level, decay) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(180, frequency * 0.58), start + decay);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(level, start + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + decay + 0.01);
+    };
+
+    makeTone(fundamental, "triangle", volume, 0.065);
+    makeTone(fundamental * 2.15, "sine", volume * 0.22, 0.045);
+  } catch (_) {}
+}
+
+function toggleGameSound() {
+  gameSoundEnabled = !gameSoundEnabled;
+  try { localStorage.setItem("kanchaGameSound", gameSoundEnabled ? "on" : "off"); } catch (_) {}
+  const button = document.getElementById("soundToggleButton");
+  if (button) button.textContent = gameSoundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+  if (gameSoundEnabled) unlockMarbleAudio();
+}
+
+function playResultSound(won) {
+  if (!gameSoundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = won ? [523.25, 659.25, 783.99] : [392, 329.63, 261.63];
+    notes.forEach((frequency, index) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency + (currentLevel % 5) * (won ? 7 : -5);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + index * 0.13);
+      gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + index * 0.13 + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + index * 0.13 + 0.19);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(ctx.currentTime + index * 0.13);
+      oscillator.stop(ctx.currentTime + index * 0.13 + 0.2);
+    });
+    window.setTimeout(() => ctx.close().catch(() => {}), 800);
+  } catch (_) {}
+}
+
   gameOver = true;
-  const levelCleared = targets.length>0 && targets.every(m=>!m.active);
-  const levelReward = levelCleared ? completeCurrentLevel() : "";
-  const nextButton=document.getElementById("nextLevelButton");
-  if(nextButton)nextButton.style.display=levelCleared && currentLevel<20 ? "inline-flex" : "none";
 
   const firstName =
     gameMode === "computer"
@@ -1923,12 +2373,25 @@ function finishGame() {
         ? secondName
         : "Nobody";
 
+  // A level is cleared only when the player wins the match.
+  // If the opponent wins, keep the level locked and offer a replay.
+  const allTargetsCleared = targets.length > 0 && targets.every(m => !m.active);
+  const playerWon = playerScore > computerScore;
+  const levelCleared = allTargetsCleared && playerWon;
+  const levelReward = levelCleared ? completeCurrentLevel() : "";
+  const nextButton = document.getElementById("nextLevelButton");
+  if (nextButton) nextButton.style.display = levelCleared && currentLevel < 20 ? "inline-flex" : "none";
+  const replayButton = document.getElementById("replayLevelButton");
+  if (replayButton) replayButton.textContent = levelCleared ? "↻ Play Level Again" : "🔁 Replay Level";
+
   document.getElementById("endTitle").textContent =
     levelCleared
       ? "🎉 LEVEL " + currentLevel + " CLEARED!"
       : winner === "Nobody"
         ? "It's a tie!"
-        : `${winner} wins! 🎉`;
+        : gameMode === "computer" && winner === "Computer"
+          ? "💔 YOU LOST!"
+          : `${winner} wins! 🎉`;
 
   document.getElementById("endText").textContent =
     `Final score: ${firstName} ${playerScore} — ${secondName} ${computerScore}` +
@@ -1941,60 +2404,93 @@ function finishGame() {
 // Run animation frames only while marbles are moving.
 // This prevents an idle game from using CPU continuously.
 let lastRenderTime = 0;
+let lastPhysicsTime = 0;
 let gameLoopRunning = false;
 
 function startGameLoop() {
   if (gameLoopRunning) return;
   gameLoopRunning = true;
   lastTime = 0;
+  lastPhysicsTime = 0;
   requestAnimationFrame(loop);
 }
 
 function loop(time) {
-  const dt = lastTime
-    ? Math.min(time - lastTime, 33)
-    : 16.67;
-
   lastTime = time;
+  let physicsUpdated = false;
 
-  if (
-    moving &&
-    (gameMode !== "online" || onlineIsHost)
-  ) {
-    physics(dt);
-    checkTurn();
+  // Simulate and render at a maximum of about 60 updates per second.
+  // High-refresh displays no longer redraw the whole arena on every 90/120/144Hz frame.
+  if (moving && time - lastPhysicsTime >= 16) {
+    const dt = lastPhysicsTime ? Math.min(time - lastPhysicsTime, 33.33) : 16.67;
+    lastPhysicsTime = time;
+    if (gameMode !== "online" || onlineIsHost) {
+      physics(dt);
+      checkTurn();
+      physicsUpdated = true;
+    }
   }
 
-  // Send online updates only while the marbles are moving.
-  if (
-    moving &&
-    gameMode === "online" &&
-    onlineIsHost &&
-    onlineGameStarted &&
-    socket &&
-    time - onlineLastSync > 120
-  ) {
+  // Keep multiplayer traffic separate from the local animation frame rate.
+  if (moving && gameMode === "online" && onlineIsHost &&
+      onlineGameStarted && socket && time - onlineLastSync > 150) {
     onlineLastSync = time;
-    socket.emit("online_state", {
-      room_code: onlineRoomCode,
-      state: getOnlineState()
-    });
-  }
-
-  if (moving && time - lastRenderTime >= 33) {
-    lastRenderTime = time;
-    draw();
+    socket.emit("online_state", { room_code: onlineRoomCode, state: getOnlineState() });
   }
 
   if (moving) {
+    if (physicsUpdated) draw();
     requestAnimationFrame(loop);
   } else {
     gameLoopRunning = false;
     lastTime = 0;
+    lastPhysicsTime = 0;
     draw();
   }
 }
 
+
+// Short, user-triggered performance check. Runs only when the player clicks the button.
+function runPolaiLagCheck() {
+  const button = document.getElementById("polaiLagCheck");
+  const result = document.getElementById("polaiLagResult");
+  if (!button || !result || button.disabled) return;
+  button.disabled = true;
+  result.textContent = "Performance check running for 5 seconds… keep the page idle.";
+  const samples = [];
+  const start = performance.now();
+  let previous = start;
+  let longTasks = 0;
+  let observer = null;
+  try {
+    if ("PerformanceObserver" in window &&
+        PerformanceObserver.supportedEntryTypes &&
+        PerformanceObserver.supportedEntryTypes.includes("longtask")) {
+      observer = new PerformanceObserver(list => { longTasks += list.getEntries().length; });
+      observer.observe({ type: "longtask", buffered: false });
+    }
+  } catch (_) {}
+  function sample(now) {
+    samples.push(now - previous);
+    previous = now;
+    if (now - start < 5000) {
+      requestAnimationFrame(sample);
+      return;
+    }
+    if (observer) observer.disconnect();
+    const valid = samples.slice(1).sort((a,b) => a-b);
+    const average = valid.reduce((sum,n) => sum+n,0) / Math.max(1,valid.length);
+    const p95 = valid[Math.min(valid.length-1, Math.floor(valid.length*.95))] || 0;
+    const slowFrames = valid.filter(n => n > 33).length;
+    const maxFrame = Math.max(0,...valid);
+    result.textContent = "Idle check: " + (1000/Math.max(1,average)).toFixed(0) +
+      " average FPS · " + slowFrames + " slow frames · " +
+      "max gap " + maxFrame.toFixed(0) + " ms · " +
+      longTasks + " long tasks · p95 " + p95.toFixed(0) + " ms";
+    button.disabled = false;
+  }
+  requestAnimationFrame(sample);
+}
 
 // Restore saved profiles and adventure progress before the first match.
 loadLevelProgress();
@@ -2006,11 +2502,12 @@ applyPlayerProfiles();
 changeGameMode();
 
 </script>
+
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/android/service-worker.js?v=2", { scope: "/android/" })
-          .catch((error) => console.warn("Kancha app offline shell registration failed:", error));
+        navigator.serviceWorker.register("/android/service-worker.js?v=3", { scope: "/android/" })
+          .catch((error) => console.warn("POLAI offline shell registration failed:", error));
       });
     }
   </script>
