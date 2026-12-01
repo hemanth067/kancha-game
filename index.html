@@ -1436,7 +1436,7 @@ function completeCurrentLevel(){
 }
 
 const canvas = document.getElementById("board");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
 
 const SIZE = 720;
 // Render the 720-unit game world to a lighter 600px canvas for smoother play.
