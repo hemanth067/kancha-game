@@ -1870,6 +1870,8 @@ canvas.addEventListener("pointerdown", e => {
   ) < 45) {
     dragging = true;
     pointer = p;
+    const debug = document.getElementById("polaiLagResult");
+    if (debug) debug.textContent = "Shot check: aiming started; waiting for release.";
 
     canvas.setPointerCapture(e.pointerId);
     draw();
@@ -1903,6 +1905,13 @@ function releaseAimAndShoot(e) {
   const dy = shooter.y - pointer.y;
   const distance = Math.hypot(dx, dy);
 
+  const debug = document.getElementById("polaiLagResult");
+  if (distance <= 8) {
+    if (debug) debug.textContent = "Shot check: release detected, but pull-back was too short.";
+  } else if (!isHumanTurn() || moving || gameOver) {
+    if (debug) debug.textContent = "Shot check: release detected, but it is not the human player's turn.";
+  }
+
   if (distance > 8 && isHumanTurn() && !moving && !gameOver) {
     const power = Math.min(distance, 160);
     const speed = power * .105;
@@ -1931,6 +1940,8 @@ function releaseAimAndShoot(e) {
       shooter.vx = vx;
       shooter.vy = vy;
       moving = true;
+      window.polaiShotPhysicsStarted = false;
+      if (debug) debug.textContent = "Shot check: release accepted; velocity " + vx.toFixed(2) + ", " + vy.toFixed(2) + ". Waiting for physics.";
       startGameLoop();
     }
 
@@ -1950,6 +1961,8 @@ function cancelAim() {
   if (!dragging) return;
   dragging = false;
   pointer = null;
+  const debug = document.getElementById("polaiLagResult");
+  if (debug) debug.textContent = "Shot check: browser cancelled the aiming gesture before release.";
   updatePower(0);
   draw();
 }
@@ -2431,6 +2444,11 @@ function loop(time) {
       physics(dt);
       checkTurn();
       physicsUpdated = true;
+      if (gameMode === "computer" && !window.polaiShotPhysicsStarted) {
+        window.polaiShotPhysicsStarted = true;
+        const debug = document.getElementById("polaiLagResult");
+        if (debug) debug.textContent = "Shot check: physics is running; shooter position " + shooter.x.toFixed(1) + ", " + shooter.y.toFixed(1) + ".";
+      }
     }
   }
 
