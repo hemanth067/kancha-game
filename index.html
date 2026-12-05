@@ -1891,8 +1891,9 @@ canvas.addEventListener("pointermove", e => {
 });
 
 
-// Release and shoot
-canvas.addEventListener("pointerup", e => {
+// Release and shoot. Listen on window as a fallback so releasing just
+// outside the canvas cannot leave the shooter stuck in aiming mode.
+function releaseAimAndShoot(e) {
   if (!dragging) return;
 
   pointer = getPointer(e);
@@ -1902,10 +1903,9 @@ canvas.addEventListener("pointerup", e => {
   const dy = shooter.y - pointer.y;
   const distance = Math.hypot(dx, dy);
 
-  if (distance > 8) {
+  if (distance > 8 && isHumanTurn() && !moving && !gameOver) {
     const power = Math.min(distance, 160);
     const speed = power * .105;
-
     const vx = dx / distance * speed;
     const vy = dy / distance * speed;
 
@@ -1913,11 +1913,7 @@ canvas.addEventListener("pointerup", e => {
       if (socket && onlineGameStarted) {
         socket.emit(
           "online_shot_request",
-          {
-            room_code: onlineRoomCode,
-            vx,
-            vy
-          },
+          { room_code: onlineRoomCode, vx, vy },
           response => {
             if (!response || !response.ok) {
               if (onlineStatusElement) {
@@ -1927,8 +1923,11 @@ canvas.addEventListener("pointerup", e => {
             }
           }
         );
+      } else if (onlineStatusElement) {
+        onlineStatusElement.textContent = "Connect to an online room before shooting.";
       }
     } else {
+      // Start the local physics loop immediately after a valid release.
       shooter.vx = vx;
       shooter.vy = vy;
       moving = true;
@@ -1941,17 +1940,21 @@ canvas.addEventListener("pointerup", e => {
   pointer = null;
   updatePower(0);
   draw();
-});
+}
 
+canvas.addEventListener("pointerup", releaseAimAndShoot);
+window.addEventListener("pointerup", releaseAimAndShoot);
 
 // If the browser interrupts a touch/pen gesture, clear aiming cleanly.
-canvas.addEventListener("pointercancel", () => {
+function cancelAim() {
   if (!dragging) return;
   dragging = false;
   pointer = null;
   updatePower(0);
   draw();
-});
+}
+canvas.addEventListener("pointercancel", cancelAim);
+canvas.addEventListener("lostpointercapture", cancelAim);
 
 // Marble movement and collision response
 function physics(dt) {
