@@ -1858,31 +1858,35 @@ function getPointer(e) {
 }
 
 
-// Start aiming
+// Start aiming. Track the active pointer so only its matching release can fire.
+let activeAimPointerId = null;
+let aimRenderQueued = false;
+
 canvas.addEventListener("pointerdown", e => {
-  if (!isHumanTurn() || moving || gameOver) return;
+  if (!isHumanTurn() || moving || gameOver || dragging) return;
 
   const p = getPointer(e);
+  if (Math.hypot(p.x - shooter.x, p.y - shooter.y) >= 45) return;
 
-  if (Math.hypot(
-    p.x - shooter.x,
-    p.y - shooter.y
-  ) < 45) {
-    dragging = true;
-    pointer = p;
-    const debug = document.getElementById("polaiLagResult");
-    if (debug) debug.textContent = "Shot check: aiming started; waiting for release.";
+  e.preventDefault();
+  dragging = true;
+  activeAimPointerId = e.pointerId;
+  pointer = p;
 
+  const debug = document.getElementById("polaiLagResult");
+  if (debug) debug.textContent = "Shot check: aiming started; waiting for release.";
+
+  // Pointer capture keeps move/up events connected to the board during a drag.
+  try {
     canvas.setPointerCapture(e.pointerId);
-    draw();
+  } catch (error) {
+    if (debug) debug.textContent = "Shot check: aiming started; pointer capture unavailable; using window release fallback.";
   }
+  draw();
 });
 
-
-// Move aiming pointer
-let aimRenderQueued = false;
 canvas.addEventListener("pointermove", e => {
-  if (!dragging) return;
+  if (!dragging || (activeAimPointerId !== null && e.pointerId !== activeAimPointerId)) return;
   pointer = getPointer(e);
   if (aimRenderQueued) return;
   aimRenderQueued = true;
@@ -1892,27 +1896,28 @@ canvas.addEventListener("pointermove", e => {
   });
 });
 
-
-// Release and shoot. Listen on window as a fallback so releasing just
-// outside the canvas cannot leave the shooter stuck in aiming mode.
 function releaseAimAndShoot(e) {
   if (!dragging) return;
+  if (activeAimPointerId !== null && e.pointerId !== activeAimPointerId) return;
 
-  pointer = getPointer(e);
-  dragging = false;
-
-  const dx = shooter.x - pointer.x;
-  const dy = shooter.y - pointer.y;
-  const distance = Math.hypot(dx, dy);
-
-  const debug = document.getElementById("polaiLagResult");
-  if (distance <= 8) {
-    if (debug) debug.textContent = "Shot check: release detected, but pull-back was too short.";
-  } else if (!isHumanTurn() || moving || gameOver) {
-    if (debug) debug.textContent = "Shot check: release detected, but it is not the human player's turn.";
+  // Use the release coordinates when available; otherwise retain the last drag point.
+  if (Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+    pointer = getPointer(e);
   }
+  const releasePoint = pointer || { x: shooter.x, y: shooter.y };
+  dragging = false;
+  activeAimPointerId = null;
 
-  if (distance > 8 && isHumanTurn() && !moving && !gameOver) {
+  const dx = shooter.x - releasePoint.x;
+  const dy = shooter.y - releasePoint.y;
+  const distance = Math.hypot(dx, dy);
+  const debug = document.getElementById("polaiLagResult");
+
+  if (distance <= 8) {
+    if (debug) debug.textContent = "Shot check: release detected, but pull-back was too short (" + distance.toFixed(1) + " units).";
+  } else if (!isHumanTurn() || moving || gameOver) {
+    if (debug) debug.textContent = "Shot check: release detected, but the turn/game state blocked the shot.";
+  } else {
     const power = Math.min(distance, 160);
     const speed = power * .105;
     const vx = dx / distance * speed;
@@ -1920,31 +1925,23 @@ function releaseAimAndShoot(e) {
 
     if (gameMode === "online") {
       if (socket && onlineGameStarted) {
-        socket.emit(
-          "online_shot_request",
-          { room_code: onlineRoomCode, vx, vy },
-          response => {
-            if (!response || !response.ok) {
-              if (onlineStatusElement) {
-                onlineStatusElement.textContent =
-                  response?.error || "Shot was not accepted.";
-              }
-            }
+        socket.emit("online_shot_request", { room_code: onlineRoomCode, vx, vy }, response => {
+          if (!response || !response.ok) {
+            if (onlineStatusElement) onlineStatusElement.textContent = response?.error || "Shot was not accepted.";
           }
-        );
+        });
+        if (debug) debug.textContent = "Shot check: online shot request sent.";
       } else if (onlineStatusElement) {
         onlineStatusElement.textContent = "Connect to an online room before shooting.";
       }
     } else {
-      // Start the local physics loop immediately after a valid release.
       shooter.vx = vx;
       shooter.vy = vy;
       moving = true;
       window.polaiShotPhysicsStarted = false;
-      if (debug) debug.textContent = "Shot check: release accepted; velocity " + vx.toFixed(2) + ", " + vy.toFixed(2) + ". Waiting for physics.";
+      if (debug) debug.textContent = "Shot check: accepted; pull-back " + distance.toFixed(1) + ", velocity " + vx.toFixed(2) + ", " + vy.toFixed(2) + ". Starting physics.";
       startGameLoop();
     }
-
     shotCount++;
   }
 
@@ -1956,16 +1953,18 @@ function releaseAimAndShoot(e) {
 canvas.addEventListener("pointerup", releaseAimAndShoot);
 window.addEventListener("pointerup", releaseAimAndShoot);
 
-// If the browser interrupts a touch/pen gesture, clear aiming cleanly.
-function cancelAim() {
+function cancelAim(e) {
   if (!dragging) return;
+  if (e && activeAimPointerId !== null && e.pointerId !== activeAimPointerId) return;
   dragging = false;
+  activeAimPointerId = null;
   pointer = null;
   const debug = document.getElementById("polaiLagResult");
   if (debug) debug.textContent = "Shot check: browser cancelled the aiming gesture before release.";
   updatePower(0);
   draw();
 }
+
 canvas.addEventListener("pointercancel", cancelAim);
 canvas.addEventListener("lostpointercapture", cancelAim);
 
